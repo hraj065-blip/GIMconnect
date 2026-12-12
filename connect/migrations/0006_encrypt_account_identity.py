@@ -3,6 +3,40 @@ from django.db import migrations, models
 import connect.models
 
 
+def widen_pii_columns(apps, schema_editor):
+    """Make room for encrypted tokens before writing them to the legacy columns."""
+    connection = schema_editor.connection
+    if connection.vendor == "sqlite":
+        # SQLite does not enforce VARCHAR length limits. The AlterField
+        # operations below establish the final field metadata.
+        return
+    if connection.vendor != "postgresql":
+        raise RuntimeError(
+            "Account identity encryption currently requires PostgreSQL or SQLite."
+        )
+
+    quote = schema_editor.quote_name
+    widened_columns = {
+        "connect_user": (
+            "email",
+            "display_name",
+            "first_name",
+            "last_name",
+            "mockup_fun_name",
+            "photo",
+        ),
+        "connect_emailotp": ("email",),
+    }
+    for table_name, column_names in widened_columns.items():
+        alterations = ", ".join(
+            f"ALTER COLUMN {quote(column_name)} TYPE varchar(512)"
+            for column_name in column_names
+        )
+        schema_editor.execute(
+            f"ALTER TABLE {quote(table_name)} {alterations}"
+        )
+
+
 def encrypt_existing_pii(apps, schema_editor):
     User = apps.get_model("connect", "User")
     EmailOTP = apps.get_model("connect", "EmailOTP")
@@ -82,6 +116,7 @@ class Migration(migrations.Migration):
             model_name="emailotp",
             name="connect_ema_email_9fb5d0_idx",
         ),
+        migrations.RunPython(widen_pii_columns, migrations.RunPython.noop),
         migrations.RunPython(encrypt_existing_pii),
         migrations.RunPython(replace_legacy_verification_session_emails),
         migrations.AlterField(
