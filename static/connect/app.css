@@ -1,29 +1,29 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,500&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap');
 
 :root {
-  --ink: #211a1d;
-  --ink-soft: #3c3437;
-  --muted: #706a6c;
-  --cream: #f7f2ee;
-  --cream-2: #fff8f4;
-  --paper: #fffdfb;
-  --line: #e8dcd6;
-  --pine: #284c3f;
-  --pine-dark: #17342b;
-  --pine-soft: #e4eee8;
-  --ember: #bc7650;
-  --ember-dark: #925536;
-  --ember-soft: #f8e6da;
-  --rose: #be6884;
-  --rose-deep: #8f4860;
-  --rose-soft: #f9e7ed;
-  --blush: #f1d7e1;
-  --rose-glow: rgba(190, 104, 132, .20);
-  --pink: #d887a4;
-  --pink-soft: #fceaf0;
-  --pink-glow: rgba(216, 135, 164, .22);
-  --shadow: 0 18px 54px rgba(37, 29, 30, .09);
-  --shadow-lg: 0 30px 90px rgba(23, 52, 43, .20);
+  --ink: #2a2023;
+  --ink-soft: #49383c;
+  --muted: #75696b;
+  --cream: #fbf1ed;
+  --cream-2: #fff8f5;
+  --paper: #fffdfa;
+  --line: #ead9d5;
+  --pine: #355545;
+  --pine-dark: #263f34;
+  --pine-soft: #e8eee8;
+  --ember: #bd795d;
+  --ember-dark: #925a45;
+  --ember-soft: #f5e3d8;
+  --rose: #c4778c;
+  --rose-deep: #994f68;
+  --rose-soft: #f7e4e9;
+  --blush: #f2d6dd;
+  --rose-glow: rgba(196, 119, 140, .20);
+  --pink: #d993a7;
+  --pink-soft: #fbeaf0;
+  --pink-glow: rgba(217, 147, 167, .22);
+  --shadow: 0 18px 54px rgba(57, 36, 42, .10);
+  --shadow-lg: 0 30px 90px rgba(38, 63, 52, .22);
   --radius: 28px;
 }
 
@@ -40,8 +40,8 @@ html {
 body {
   margin: 0;
   background:
-    radial-gradient(circle at 7% 0%, rgba(190, 104, 132, .09), transparent 28vw),
-    linear-gradient(180deg, #fcf8f5 0%, var(--cream) 54%, #f2ebe7 100%);
+    radial-gradient(circle at 7% 0%, rgba(196, 119, 140, .12), transparent 28vw),
+    linear-gradient(180deg, #fff9f6 0%, var(--cream) 54%, #f3e7e2 100%);
   color: var(--ink);
   font-family: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -3736,7 +3736,7 @@ body {
 /* Landing: editorial campus story, short feature journey, and a tangible chat preview. */
 .landing-page.fresh-landing {
   overflow: hidden;
-  background: #f8f7f3;
+  background: #fbf6f2;
   color: var(--ink);
 }
 .fresh-hero {
@@ -3756,15 +3756,15 @@ body {
   align-items: center;
   gap: 9px;
   padding: 9px 13px;
-  border: 1px solid #e6e3db;
+  border: 1px solid #eadbd6;
   border-radius: 999px;
-  background: rgba(255, 254, 250, .9);
+  background: rgba(255, 251, 248, .92);
   color: #545b53;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: .25px;
 }
-.fresh-campus-tag > span,.fresh-live-dot { width: 7px; height: 7px; border-radius: 50%; background: #6d9c77; box-shadow: 0 0 0 4px rgba(109, 156, 119, .13); }
+.fresh-campus-tag > span { width: 7px; height: 7px; border-radius: 50%; background: #6d927b; box-shadow: 0 0 0 4px rgba(109, 146, 123, .15); }
 .fresh-hero h1 {
   max-width: 650px;
   margin: 23px 0 18px;
@@ -3798,27 +3798,14 @@ body {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  border: 1px solid rgba(255,255,255,.7);
+  border: 1px solid rgba(255,247,245,.85);
   border-radius: 34px;
-  background: #d7e0d0;
-  box-shadow: 0 28px 76px rgba(38, 58, 47, .16);
+  background: #e8d1ca;
+  box-shadow: 0 28px 76px rgba(91, 49, 57, .16);
 }
 .fresh-campus-photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 53%; }
-.fresh-art-wash { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(22, 43, 35, .04) 20%, rgba(18, 46, 36, .66) 100%), linear-gradient(105deg, rgba(30, 47, 39, .06), transparent 48%); }
-.fresh-art-label { position: absolute; top: 20px; left: 20px; display: inline-flex; align-items: center; gap: 9px; padding: 11px 14px; border: 1px solid rgba(255,255,255,.55); border-radius: 999px; background: rgba(255,254,250,.88); color: #435148; font-size: 10px; font-weight: 700; box-shadow: 0 8px 25px rgba(27,43,34,.1); backdrop-filter: blur(12px); }
-.fresh-live-dot { width: 6px; height: 6px; }
-.fresh-art-separator { color: #b1b0a6; }
-.fresh-art-note { width: min(300px, 55%); position: absolute; top: 88px; right: 22px; padding: 20px 22px 19px; border: 1px solid rgba(255,255,255,.8); border-radius: 20px 20px 5px 20px; background: rgba(255,254,250,.95); box-shadow: 0 18px 36px rgba(31,45,37,.15); transform: rotate(1.2deg); }
-.fresh-note-mark { display: block; height: 24px; color: var(--rose); font-family: Georgia, serif; font-size: 48px; line-height: 1; }
-.fresh-art-note p { margin: 8px 0 12px; color: #27352e; font-family: "Playfair Display", Georgia, serif; font-size: 18px; line-height: 1.32; }
-.fresh-note-caption { color: #878b83; font-size: 10px; }
-.fresh-art-identity { position: absolute; bottom: 26px; left: 24px; min-width: 250px; display: flex; align-items: center; gap: 11px; padding: 12px 15px 12px 12px; border: 1px solid rgba(255,255,255,.72); border-radius: 16px; background: rgba(255,254,250,.95); box-shadow: 0 12px 30px rgba(23,43,34,.16); }
-.fresh-mystery-avatar,.fresh-chat-avatar { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(145deg, #f4dce3, #eee8d9 70%); color: var(--rose-deep); font-size: 18px; }
-.fresh-art-identity strong,.fresh-art-identity small { display: block; }
-.fresh-art-identity strong { color: #29332d; font-size: 12px; }
-.fresh-art-identity small { margin-top: 3px; color: #81877f; font-size: 10px; }
-.fresh-lock { width: 28px; height: 28px; display: grid; place-items: center; margin-left: auto; border-radius: 50%; background: #e8f0eb; color: var(--pine); font-size: 18px; }
-.fresh-heart-stamp { width: 58px; height: 58px; position: absolute; right: 25px; bottom: 31px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.62); border-radius: 50%; background: rgba(255,254,250,.88); color: var(--rose-deep); font-size: 25px; box-shadow: 0 12px 25px rgba(23,43,34,.13); }
+.fresh-art-wash { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(40, 29, 35, .02), rgba(40, 29, 35, .14)); }
+.fresh-chat-avatar { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(145deg, #f4dce3, #eee8d9 70%); color: var(--rose-deep); font-size: 18px; }
 .fresh-proof-band { width: min(100% - 64px, 1260px); margin: 0 auto; display: grid; grid-template-columns: repeat(3,1fr); border: 1px solid #e7e5de; border-radius: 18px; background: #fffefa; box-shadow: 0 12px 30px rgba(35,42,36,.035); }
 .fresh-proof-band > div { min-height: 91px; display: flex; align-items: center; gap: 14px; padding: 19px 25px; }
 .fresh-proof-band > div + div { border-left: 1px solid #eceae3; }
@@ -3843,7 +3830,7 @@ body {
 .fresh-step h3 { margin: 34px 0 9px; color: #27352e; font-size: 20px; letter-spacing: -.55px; }
 .fresh-step p { max-width: 320px; margin: 0; color: #737970; font-size: 13px; line-height: 1.7; }
 .fresh-step-foot { display: inline-flex; margin-top: 22px; color: #62766a; font-size: 10px; font-weight: 700; }
-.fresh-conversation { width: min(100% - 64px, 1260px); min-height: 470px; position: relative; overflow: hidden; margin: 0 auto; padding: clamp(40px, 6vw, 80px); display: grid; grid-template-columns: minmax(0, .92fr) minmax(340px, .8fr); align-items: center; gap: clamp(36px, 8vw, 100px); border-radius: 30px; background: linear-gradient(135deg, #193d32 0%, #264d40 67%, #34574a 100%); color: white; }
+.fresh-conversation { width: min(100% - 64px, 1260px); min-height: 470px; position: relative; overflow: hidden; margin: 0 auto; padding: clamp(40px, 6vw, 80px); display: grid; grid-template-columns: minmax(0, .92fr) minmax(340px, .8fr); align-items: center; gap: clamp(36px, 8vw, 100px); border-radius: 30px; background: linear-gradient(105deg, rgba(38, 32, 37, .91) 0%, rgba(52, 39, 44, .82) 53%, rgba(59, 44, 45, .57) 100%), url("gim-campus-pair.webp") center 70% / cover no-repeat; color: white; box-shadow: 0 24px 65px rgba(68, 43, 47, .17); }
 .fresh-conversation::before { content: ""; width: 520px; height: 520px; position: absolute; right: -195px; top: -300px; border: 1px solid rgba(255,255,255,.09); border-radius: 50%; box-shadow: 0 0 0 35px rgba(255,255,255,.025), 0 0 0 75px rgba(255,255,255,.018); }
 .fresh-conversation-copy { max-width: 490px; position: relative; z-index: 1; }
 .fresh-conversation-copy h2 { margin: 13px 0 14px; color: #fffefa; font-size: clamp(35px, 4vw, 48px); line-height: 1.06; letter-spacing: -2px; font-weight: 550; }
@@ -4072,7 +4059,6 @@ body {
   .fresh-hero h1 { max-width: 650px; font-size: clamp(53px,11vw,78px); }
   .fresh-hero-lede { max-width: 560px; }
   .fresh-hero-art { width: 100%; min-height: clamp(350px,74vw,485px); border-radius: 27px; }
-  .fresh-art-note { top: 70px; right: 17px; }
   .fresh-proof-band { width: calc(100% - 40px); grid-template-columns: 1fr; }
   .fresh-proof-band > div { min-height: 72px; padding: 13px 18px; }
   .fresh-proof-band > div + div { border-top: 1px solid #eceae3; border-left: 0; }
@@ -4084,7 +4070,7 @@ body {
   .fresh-step { min-height: 0; padding: 22px; }
   .fresh-step h3 { margin-top: 23px; }
   .fresh-step-foot { margin-top: 16px; }
-  .fresh-conversation { width: calc(100% - 40px); min-height: 0; grid-template-columns: 1fr; gap: 30px; padding: 34px 25px; border-radius: 24px; }
+  .fresh-conversation { width: calc(100% - 40px); min-height: 0; grid-template-columns: 1fr; gap: 30px; padding: 34px 25px; border-radius: 24px; background-position: center 74%; }
   .fresh-conversation-copy h2 { font-size: 38px; }
   .fresh-chat-preview { width: min(100%,430px); transform: none; }
   .fresh-conversation-orbit { display: none; }
@@ -4137,12 +4123,6 @@ body {
   .fresh-proofline { gap: 9px 13px; margin-top: 22px; font-size: 9px; }
   .fresh-hero-art { min-height: 365px; border-radius: 22px; }
   .fresh-campus-photo { object-position: 49% 50%; }
-  .fresh-art-label { top: 13px; left: 13px; gap: 6px; padding: 9px 10px; font-size: 8px; }
-  .fresh-art-note { width: min(235px,68%); top: 67px; right: 12px; padding: 14px; border-radius: 16px 16px 4px 16px; }
-  .fresh-art-note p { font-size: 15px; }
-  .fresh-note-caption { font-size: 8px; }
-  .fresh-art-identity { min-width: 210px; bottom: 16px; left: 13px; padding: 9px 11px 9px 9px; }
-  .fresh-heart-stamp { width: 43px; height: 43px; right: 13px; bottom: 18px; font-size: 19px; }
   .fresh-proof-band { width: calc(100% - 32px); }
   .fresh-how,.fresh-faq { padding: 64px 18px; }
   .fresh-section-heading h2,.fresh-privacy h2 { font-size: 34px; letter-spacing: -1.5px; }

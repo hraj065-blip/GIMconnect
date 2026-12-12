@@ -1,26 +1,12 @@
 {
-  "version": 2,
-  "buildCommand": "chmod +x build.sh && ./build.sh",
-  "builds": [
-    {
-      "src": "gim_connect/wsgi.py",
-      "use": "@vercel/python",
-      "config": {
-        "maxLambdaSize": "50mb",
-        "maxDuration": 25,
-        "includeFiles": [
-          "gim_connect/**",
-          "connect/**",
-          "templates/**",
-          "static/**",
-          "staticfiles/**",
-          "favicon.ico",
-          "robots.txt",
-          "manage.py"
-        ]
-      }
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "django",
+  "buildCommand": "bash build.sh",
+  "functions": {
+    "gim_connect/wsgi.py": {
+      "maxDuration": 25
     }
-  ],
+  },
   "routes": [
     {
       "src": "/favicon.ico",
