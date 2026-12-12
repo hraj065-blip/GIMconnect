@@ -3837,7 +3837,7 @@ body {
 .fresh-conversation-copy p { max-width: 420px; margin: 0; color: rgba(255,254,250,.72); font-size: 14px; line-height: 1.7; }
 .fresh-light-link { margin-top: 25px; color: white; }
 .fresh-light-link span { color: #edb9c9; }
-.fresh-chat-preview { width: min(100%, 410px); position: relative; z-index: 1; justify-self: center; padding: 17px; border: 1px solid rgba(255,255,255,.62); border-radius: 23px; background: rgba(255,250,247,.78); -webkit-backdrop-filter: blur(7px) saturate(1.12); backdrop-filter: blur(7px) saturate(1.12); box-shadow: 0 28px 70px rgba(4,22,16,.29); transform: rotate(1.4deg); }
+.fresh-chat-preview { width: min(100%, 410px); position: relative; z-index: 1; justify-self: center; padding: 17px; border: 1px solid rgba(255,255,255,.46); border-radius: 23px; background: rgba(255,250,247,.52); -webkit-backdrop-filter: blur(5px) saturate(1.12); backdrop-filter: blur(5px) saturate(1.12); box-shadow: 0 28px 70px rgba(4,22,16,.29); transform: rotate(1.4deg); }
 .fresh-chat-top { display: flex; align-items: center; gap: 10px; padding: 0 3px 14px; border-bottom: 1px solid rgba(238,236,230,.72); }
 .fresh-chat-avatar { width: 36px; height: 36px; font-size: 14px; font-weight: 700; }
 .fresh-chat-top strong,.fresh-chat-top small { display: block; }
@@ -3847,10 +3847,10 @@ body {
 .fresh-chat-menu { margin-left: auto; color: #8b8e87; font-size: 12px; letter-spacing: 2px; }
 .fresh-chat-date { margin: 14px 0 10px; color: #a0a299; text-align: center; font-size: 9px; }
 .fresh-chat-bubble { max-width: 85%; margin: 8px 0; padding: 11px 13px; border-radius: 14px; color: #464d45; font-size: 11px; line-height: 1.55; }
-.fresh-chat-theirs { border: 1px solid rgba(236,233,225,.74); border-bottom-left-radius: 4px; background: rgba(248,246,241,.82); }
-.fresh-chat-yours { margin-left: auto; border-bottom-right-radius: 4px; background: rgba(231,239,233,.88); color: #294c3e; }
+.fresh-chat-theirs { border: 1px solid rgba(236,233,225,.62); border-bottom-left-radius: 4px; background: rgba(248,246,241,.68); }
+.fresh-chat-yours { margin-left: auto; border-bottom-right-radius: 4px; background: rgba(231,239,233,.74); color: #294c3e; }
 .fresh-chat-short { max-width: 66%; }
-.fresh-chat-composer { min-height: 39px; margin-top: 15px; padding: 6px 7px 6px 13px; display: flex; align-items: center; justify-content: space-between; border: 1px solid rgba(233,231,223,.78); border-radius: 999px; background: rgba(255,254,250,.48); color: #77766f; font-size: 10px; }
+.fresh-chat-composer { min-height: 39px; margin-top: 15px; padding: 6px 7px 6px 13px; display: flex; align-items: center; justify-content: space-between; border: 1px solid rgba(233,231,223,.62); border-radius: 999px; background: rgba(255,254,250,.4); color: #5b5d56; font-size: 10px; }
 .fresh-chat-composer i { width: 27px; height: 27px; display: grid; place-items: center; border-radius: 50%; background: var(--pine); color: white; font-size: 15px; font-style: normal; }
 .fresh-conversation-orbit { position: absolute; color: rgba(246,211,222,.72); font-size: 26px; }
 .fresh-orbit-a { left: 49%; top: 18%; transform: rotate(12deg); }
