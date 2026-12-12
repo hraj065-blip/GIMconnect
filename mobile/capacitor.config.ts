@@ -19,7 +19,7 @@ const config: CapacitorConfig = {
     SplashScreen: {
       launchShowDuration: 1200,
       launchAutoHide: true,
-      backgroundColor: "#0f2f24",
+      backgroundColor: "#17342b",
       androidSplashResourceName: "gim_splash",
       androidScaleType: "CENTER_CROP",
       showSpinner: false
@@ -30,7 +30,7 @@ const config: CapacitorConfig = {
     StatusBar: {
       overlaysWebView: false,
       style: "LIGHT",
-      backgroundColor: "#f6f1e8"
+      backgroundColor: "#f7f2ee"
     }
   }
 };

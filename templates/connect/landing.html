@@ -1,289 +1,118 @@
 {% extends "connect/base.html" %}
+{% load static %}
+{% block title %}GIM Connect — a better kind of first hello{% endblock %}
 {% block content %}
-<div class="landing-page">
-
-  <!-- ─── HERO ─────────────────────────────────────────────── -->
-  <section class="hero">
-    <div class="hero-copy">
-      <span class="eyebrow">Made for the GIM campus</span>
-      <h1>Meet someone new.<br><em>Start with a real conversation.</em></h1>
-      <p class="lede">A campus dating space where you can talk anonymously first. Start with a nickname if you like, then reveal your identity only when the conversation feels right.</p>
-      <div class="romance-pills" aria-label="GIM Connect vibe">
-        <span>Slow-burn chemistry</span>
-        <span>Campus crushes</span>
-        <span>Private first hellos</span>
+<div class="landing-page fresh-landing">
+  <section class="fresh-hero">
+    <div class="fresh-hero-copy">
+      <div class="fresh-campus-tag"><span></span> A little closer to home · GIM Goa</div>
+      <h1>A better kind of <em>first hello.</em></h1>
+      <p class="fresh-hero-lede">Meet someone from your campus by starting with a conversation, not a profile. Stay anonymous until you both feel ready to share more.</p>
+      <div class="fresh-hero-actions">
+        <a class="button fresh-primary" href="{% url 'signup' %}">Start a conversation <span aria-hidden="true">↗</span></a>
+        <a class="fresh-text-link" href="#the-idea">See how it works <span aria-hidden="true">↓</span></a>
       </div>
-      <div class="actions">
-        <a class="button hero-button" href="{% url 'signup' %}">Join with GIM email</a>
-        <a class="button secondary hero-secondary" href="{% url 'android_download' %}">Download Android App</a>
-        <a class="text-link" href="#how">See how it works ↓</a>
-      </div>
-      <div class="trust-row">
-        <span>GIM email required</span>
-        <span>No public profiles</span>
-        <span>Text-first chats</span>
-        <span>Guided reveal</span>
+      <div class="fresh-proofline">
+        <span><i aria-hidden="true">✓</i> GIM email verified</span>
+        <span><i aria-hidden="true">✓</i> Anonymous first</span>
+        <span><i aria-hidden="true">✓</i> Reveal together</span>
       </div>
     </div>
 
-    <div class="hero-visual" aria-hidden="true">
-      <div class="orbit orbit-one"></div>
-      <div class="orbit orbit-two"></div>
-      <div class="spark"></div>
-      <div class="anonymous-card card-a">
-        <span class="avatar">M</span>
-        <strong>Monsoon Poet</strong>
-        <small>"I have strong opinions about campus chai."</small>
+    <div class="fresh-hero-art" aria-label="Illustration of the GIM campus with a private conversation preview">
+      <img class="fresh-campus-photo" src="{% static 'connect/gim-campus.png' %}" alt="Illustrated view of the Goa Institute of Management campus">
+      <div class="fresh-art-wash"></div>
+      <div class="fresh-art-label"><span class="fresh-live-dot"></span><span>Somewhere on campus</span><span class="fresh-art-separator">·</span><span>just now</span></div>
+      <div class="fresh-art-note">
+        <span class="fresh-note-mark" aria-hidden="true">“</span>
+        <p>What's one small thing that always makes your day better?</p>
+        <span class="fresh-note-caption">A good conversation can start anywhere.</span>
       </div>
-      <div class="anonymous-card card-b">
-        <span class="avatar warm">?</span>
-        <strong>Your name stays private</strong>
-        <small>A nickname is optional. The conversation comes first.</small>
-      </div>
-      <div class="anonymous-card card-c">
-        <span class="avatar rose">♥</span>
-        <strong>Reveal when it feels right</strong>
-        <small>Both people take part before identities are shared.</small>
-      </div>
+      <div class="fresh-art-identity"><span class="fresh-mystery-avatar">✳</span><span><strong>Monsoon Poet</strong><small>Nickname, not a real name</small></span><span class="fresh-lock" aria-label="Identity private">⌑</span></div>
+      <div class="fresh-heart-stamp" aria-hidden="true">✳</div>
     </div>
   </section>
 
-  <!-- ─── HOW IT WORKS ──────────────────────────────────────── -->
-  <section class="section intro-strip" id="how">
-    <div class="section-kicker">
-      <span class="eyebrow">How it works</span>
-      <h2>Four simple steps to a better first hello.</h2>
+  <section class="fresh-proof-band" aria-label="GIM Connect principles">
+    <div><span class="fresh-proof-icon">01</span><span><strong>No swipe deck</strong><small>Spend time on a person, not a feed.</small></span></div>
+    <div><span class="fresh-proof-icon">02</span><span><strong>No public profiles</strong><small>Your campus identity stays private.</small></span></div>
+    <div><span class="fresh-proof-icon">03</span><span><strong>Two yeses to reveal</strong><small>Sharing details is always a mutual choice.</small></span></div>
+  </section>
+
+  <section class="fresh-how" id="the-idea">
+    <div class="fresh-section-heading">
+      <div><span class="fresh-kicker">A simpler way to meet</span><h2>Three steps. No awkward guesswork.</h2></div>
+      <p>GIM Connect gives you a little more room to be yourself before you decide what to share.</p>
     </div>
-    <div class="feature-grid">
-      <article class="feature elevated">
-        <span class="feature-label">01 · Join your campus</span>
-        <div class="feature-glyph glyph-verify" aria-hidden="true">
-          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-            <rect x="4" y="6" width="24" height="20" rx="5" stroke="currentColor" stroke-width="1.6"/>
-            <path d="M11 16l3 3 7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="16" cy="6" r="3" fill="currentColor" opacity=".22"/>
-          </svg>
-        </div>
-        <h3>Verify your GIM email</h3>
-        <p>Use your campus email to join the GIM community. A selfie is not required to start matching.</p>
+    <div class="fresh-steps">
+      <article class="fresh-step fresh-step-one">
+        <span class="fresh-step-number">01</span><span class="fresh-step-symbol" aria-hidden="true">✉</span>
+        <h3>Join your campus</h3><p>Sign up with your GIM email. Your real name and email are kept private.</p>
+        <span class="fresh-step-foot">GIM email required</span>
       </article>
-      <article class="feature elevated">
-        <span class="feature-label">02 · Add a little personality</span>
-        <div class="feature-glyph glyph-persona" aria-hidden="true">
-          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-            <rect x="6" y="7" width="20" height="18" rx="6" stroke="currentColor" stroke-width="1.6"/>
-            <path d="M11 14h10M11 18h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-            <circle cx="22" cy="9" r="4" fill="currentColor" opacity=".18"/>
-          </svg>
-        </div>
-        <h3>Choose a nickname</h3>
-        <p>Add an optional nickname and short intro. Your match sees them in chat while your real name stays private.</p>
+      <article class="fresh-step fresh-step-two">
+        <span class="fresh-step-number">02</span><span class="fresh-step-symbol" aria-hidden="true">↗</span>
+        <h3>Talk before you share</h3><p>Get a private, text-only chat. Use a nickname and let the conversation do the introducing.</p>
+        <span class="fresh-step-foot">No public profile</span>
       </article>
-      <article class="feature elevated">
-        <span class="feature-label">03 · Start talking</span>
-        <div class="feature-glyph glyph-chat" aria-hidden="true">
-          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-            <path d="M6 8a3 3 0 013-3h14a3 3 0 013 3v10a3 3 0 01-3 3H18l-4 4v-4H9a3 3 0 01-3-3V8z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-            <circle cx="12" cy="13" r="1.2" fill="currentColor"/>
-            <circle cx="16" cy="13" r="1.2" fill="currentColor"/>
-            <circle cx="20" cy="13" r="1.2" fill="currentColor"/>
-          </svg>
-        </div>
-        <h3>Meet through conversation</h3>
-        <p>Request a connection and start a private, text-only chat. No public feed to scroll and no photos to judge first.</p>
-      </article>
-      <article class="feature elevated">
-        <span class="feature-label">04 · Reveal at your pace</span>
-        <div class="feature-glyph glyph-reveal" aria-hidden="true">
-          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-            <circle cx="16" cy="16" r="10" stroke="currentColor" stroke-width="1.6"/>
-            <path d="M10 16s2-4 6-4 6 4 6 4-2 4-6 4-6-4-6-4z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-            <circle cx="16" cy="16" r="2.5" fill="currentColor"/>
-          </svg>
-        </div>
-        <h3>Choose when to reveal</h3>
-        <p>Either person can ask to reveal. After the other person accepts, she gets a three-minute review and must confirm before names and emails are shared.</p>
+      <article class="fresh-step fresh-step-three">
+        <span class="fresh-step-number">03</span><span class="fresh-step-symbol" aria-hidden="true">♡</span>
+        <h3>Reveal only together</h3><p>Ask to reveal when it feels right. Names and emails stay hidden unless both people agree.</p>
+        <span class="fresh-step-foot">Your choice, every time</span>
       </article>
     </div>
   </section>
 
-  <!-- ─── MOOD / CHAT PREVIEW ───────────────────────────────── -->
-  <section class="section mood-section">
-    <div class="mood-copy">
-      <span class="eyebrow">Conversation comes first</span>
-      <h2>Get to know the person before the profile.</h2>
-      <p>Skip the swipe deck. Start with a private conversation, learn a little about each other, and use the guided reveal when you feel ready to share more.</p>
+  <section class="fresh-conversation">
+    <div class="fresh-conversation-copy">
+      <span class="fresh-kicker fresh-kicker-light">The conversation is the profile</span>
+      <h2>Skip the small talk about photos. Start with a real question.</h2>
+      <p>No public feed to perform for. Just one private chat where you can be curious, relaxed, and a little more yourself.</p>
+      <a class="fresh-light-link" href="{% url 'signup' %}">Meet someone new <span aria-hidden="true">↗</span></a>
     </div>
-    <div class="phone-card" aria-label="Anonymous chat preview">
-      <div class="phone-top">
-        <span></span>
-        <strong>Anonymous chat</strong>
-        <span></span>
-      </div>
-      <div class="chat-preview">
-        <div class="chat-bubble theirs chat-anim" style="--d:0s">What is one small thing you secretly love about campus?</div>
-        <div class="chat-bubble mine chat-anim" style="--d:.6s">Late evening walks after class. Everything feels quieter.</div>
-        <div class="chat-bubble theirs chat-anim" style="--d:1.1s">That is oddly specific. I like it.</div>
-      </div>
-      <div class="typing-pill">Anonymous until the reveal flow completes</div>
+    <div class="fresh-chat-preview" aria-label="Example anonymous conversation">
+      <div class="fresh-chat-top"><span class="fresh-chat-avatar">M</span><span><strong>Monsoon Poet</strong><small><i></i> Anonymous conversation</small></span><span class="fresh-chat-menu">•••</span></div>
+      <div class="fresh-chat-date">A first hello</div>
+      <div class="fresh-chat-bubble fresh-chat-theirs">What's one small thing you secretly love about campus?</div>
+      <div class="fresh-chat-bubble fresh-chat-yours">Late evening walks after class. Everything feels quieter.</div>
+      <div class="fresh-chat-bubble fresh-chat-theirs fresh-chat-short">That is oddly specific. I like it.</div>
+      <div class="fresh-chat-composer"><span>Write a thoughtful reply…</span><i aria-hidden="true">↑</i></div>
+    </div>
+    <span class="fresh-conversation-orbit fresh-orbit-a" aria-hidden="true">♡</span>
+    <span class="fresh-conversation-orbit fresh-orbit-b" aria-hidden="true">✦</span>
+  </section>
+
+  <section class="fresh-privacy" id="privacy">
+    <div class="fresh-privacy-intro">
+      <span class="fresh-kicker">Private by design</span>
+      <h2>Your details stay yours until you both say yes.</h2>
+      <p>Your account name and email are encrypted in storage. They stay hidden in chat, and moderator access is limited to reported accounts for safety review.</p>
+      <a class="fresh-text-link" href="{% url 'signup' %}">Meet on your terms <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="fresh-reveal-flow">
+      <div class="fresh-flow-title"><span class="fresh-shield">⌑</span><span><strong>A mutual reveal</strong><small>You stay anonymous unless this flow is completed.</small></span></div>
+      <div class="fresh-flow-step"><span>1</span><div><strong>Someone asks</strong><small>Either person can request to share identities.</small></div><i aria-hidden="true">→</i></div>
+      <div class="fresh-flow-step"><span>2</span><div><strong>The other person agrees</strong><small>No pressure. You can keep chatting anonymously.</small></div><i aria-hidden="true">→</i></div>
+      <div class="fresh-flow-step"><span>3</span><div><strong>Confirm before details appear</strong><small>The review and final confirmation keep the choice in your hands.</small></div><i class="fresh-flow-check" aria-hidden="true">✓</i></div>
     </div>
   </section>
 
-  <!-- ─── SAFETY SECTION ────────────────────────────────────── -->
-  <section class="section safety-section" id="safety">
-    <div class="section-kicker centered">
-      <span class="eyebrow">Clear boundaries, from the start</span>
-      <h2>Know what stays private and what you control.</h2>
-      <p class="section-sub">Your real name and photos do not appear on a public profile. You can keep chatting anonymously, request a reveal, or end a conversation.</p>
+  <section class="fresh-faq">
+    <div class="fresh-section-heading">
+      <div><span class="fresh-kicker">Good to know</span><h2>Questions, answered simply.</h2></div>
+      <p>The important details, before you jump in.</p>
     </div>
-    <div class="safety-grid">
-      <article class="safety-card">
-        <span class="soft-icon">01</span>
-        <h3>No public profile feed</h3>
-        <p>There is no directory to browse. Your connection opens as a private chat with your real identity hidden.</p>
-      </article>
-      <article class="safety-card featured">
-        <span class="soft-icon">02</span>
-        <h3>A photo review before reveal</h3>
-        <p>After accepting, she gets a three-minute review window. She must confirm the reveal; otherwise the chat stays anonymous.</p>
-      </article>
-      <article class="safety-card">
-        <span class="soft-icon">03</span>
-        <h3>Messages encrypted in storage</h3>
-        <p>Your chat messages are encrypted before they are stored and shown to you in the conversation.</p>
-      </article>
-      <article class="safety-card">
-        <span class="soft-icon">04</span>
-        <h3>Tools to step away</h3>
-        <p>Report a concern, block an account, or end a connection from the chat whenever you need to.</p>
-      </article>
-    </div>
-    <div class="privacy-promise">
-      <div class="privacy-promise-copy">
-        <span class="eyebrow">Your identity stays yours</span>
-        <h3>Your name and email stay private until you both agree.</h3>
-        <p>Account names and emails are encrypted in storage. Moderators can access them only when an account is reported.</p>
-      </div>
-      <ol class="privacy-steps">
-        <li><span>01</span><div><strong>Start anonymously</strong><small>Your match sees your nickname, not your real name or email.</small></div></li>
-        <li><span>02</span><div><strong>Both choose to continue</strong><small>One person asks to reveal, and the other person accepts.</small></div></li>
-        <li><span>03</span><div><strong>Confirm before sharing</strong><small>After the photo review, she confirms. Then both people see names and emails.</small></div></li>
-      </ol>
+    <div class="fresh-faq-list">
+      <details><summary>Can anyone on campus see my profile?<span>+</span></summary><p>No. GIM Connect does not have a public profile directory. Your connection starts as an anonymous private chat.</p></details>
+      <details><summary>When are my name and email shared?<span>+</span></summary><p>Only after both people agree to reveal and complete the confirmation steps. Otherwise, the conversation stays anonymous.</p></details>
+      <details><summary>Do I need a photo to get started?<span>+</span></summary><p>No. A photo is optional. You can join and start a conversation without uploading one.</p></details>
+      <details><summary>Can I stop a conversation at any time?<span>+</span></summary><p>Yes. You can decline a reveal, block someone, report a concern, or end the connection.</p></details>
     </div>
   </section>
 
-  <!-- ─── REVEAL FLOW (timeline) ───────────────────────────── -->
-  <section class="section reveal-section">
-    <div class="reveal-panel-copy">
-      <span class="eyebrow">Your choice, step by step</span>
-      <h2>Revealing your identity takes more than one tap.</h2>
-      <p>Either person can ask. The other person decides whether to continue, and the photo review gives her one last chance to keep the conversation anonymous.</p>
-      <a class="button secondary" href="{% url 'signup' %}">Create your account</a>
-    </div>
-    <div class="reveal-timeline">
-      <div class="timeline-line" aria-hidden="true"></div>
-      <div class="timeline-step">
-        <div class="timeline-dot"></div>
-        <div class="timeline-card">
-          <span class="tl-step">Step 1</span>
-          <strong>One person asks</strong>
-          <p>Request to share identities when you feel comfortable.</p>
-        </div>
-      </div>
-      <div class="timeline-step">
-        <div class="timeline-dot"></div>
-        <div class="timeline-card">
-          <span class="tl-step">Step 2</span>
-          <strong>The other person accepts</strong>
-          <p>If they say no, you can keep chatting anonymously.</p>
-        </div>
-      </div>
-      <div class="timeline-step final">
-        <div class="timeline-dot dot-rose"></div>
-        <div class="timeline-card card-rose">
-          <span class="tl-step rose">Step 3</span>
-          <strong>Photo review, then reveal</strong>
-          <p>She must confirm within three minutes. If she does not, the conversation stays anonymous.</p>
-        </div>
-      </div>
-    </div>
+  <section class="fresh-cta">
+    <div><span class="fresh-kicker fresh-kicker-light">Your next favourite conversation could be one hello away</span><h2>Meet someone, at your pace.</h2><p>Join the GIM community and start with a private conversation.</p></div>
+    <a class="button fresh-cta-button" href="{% url 'signup' %}">Create your account <span aria-hidden="true">↗</span></a>
   </section>
-
-  <!-- ─── NOT ANOTHER SWIPE APP ────────────────────────────── -->
-  <section class="section contrast-section">
-    <div class="contrast-card">
-      <span class="eyebrow light">Not another swipe app</span>
-      <h2>The first message is the profile.</h2>
-      <div class="contrast-list">
-        <div class="contrast-item">
-          <span class="contrast-mark" aria-hidden="true">✕</span>
-          <div>
-            <strong>No public identity profile.</strong>
-            <p>Your alias is a private conversation starter, not a campus directory card.</p>
-          </div>
-        </div>
-        <div class="contrast-item">
-          <span class="contrast-mark" aria-hidden="true">✕</span>
-          <div>
-            <strong>No hot-or-not feed.</strong>
-            <p>Attention goes into one conversation, not endless comparison.</p>
-          </div>
-        </div>
-        <div class="contrast-item">
-          <span class="contrast-mark" aria-hidden="true">✕</span>
-          <div>
-            <strong>Reveal at your pace.</strong>
-            <p>Keep chatting anonymously or ask to share identities when you feel ready.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ─── FAQ STRIP ────────────────────────────────────────── -->
-  <section class="section faq-section">
-    <div class="section-kicker centered">
-      <span class="eyebrow">Common questions</span>
-      <h2>Things you might be wondering.</h2>
-    </div>
-    <div class="faq-grid">
-      <details class="faq-item" open>
-        <summary class="faq-q">What if I already know who it is from context clues in the chat?</summary>
-        <p class="faq-a">That is up to you. The system protects your photo and name — what you share in conversation is yours to control. Most people find that talking first actually makes the potential awkwardness easier, not harder.</p>
-      </details>
-      <details class="faq-item">
-        <summary class="faq-q">What happens if I reveal and the other person is someone I know?</summary>
-        <p class="faq-a">The reveal is mutual, private, and not broadcast anywhere. Only the two of you see the result. If it is awkward, it stays between you — it does not appear on a timeline or affect anyone else.</p>
-      </details>
-      <details class="faq-item">
-        <summary class="faq-q">Can someone screenshot my photo during the 3-minute window?</summary>
-        <p class="faq-a">Yes. We cannot prevent screenshots. Only upload a photo you are comfortable sharing during a reveal. You can also leave the photo field empty; photos are optional.</p>
-      </details>
-      <details class="faq-item">
-        <summary class="faq-q">Do I need to upload a photo to join?</summary>
-        <p class="faq-a">No. Verify your GIM email and complete onboarding to join. A profile photo is optional, though it may be shown during the reveal flow if you have uploaded one.</p>
-      </details>
-      <details class="faq-item">
-        <summary class="faq-q">Who can see my real name and email?</summary>
-        <p class="faq-a">Your account name and email are encrypted in storage. Your match sees them only after you both accept the reveal and she confirms after the photo review. Moderators can access them only if that account is reported.</p>
-      </details>
-      <details class="faq-item">
-        <summary class="faq-q">Is this only for romantic connections?</summary>
-        <p class="faq-a">It is built with romantic intent in mind — the reveal flow and safety features are designed for that context. But the conversations themselves are just conversations. Some turn into friendships. That is fine too.</p>
-      </details>
-    </div>
-  </section>
-
-  <!-- ─── FINAL CTA ─────────────────────────────────────────── -->
-  <section class="cta-panel">
-    <span class="eyebrow light">A private hello can become something real</span>
-    <h2>Ready to meet someone differently?</h2>
-    <p>Join with your GIM email, make a connection, and start with a conversation.</p>
-    <div class="cta-actions">
-      <a class="button light-button" href="{% url 'signup' %}">Create your account</a>
-      <a class="button light-outline-button" href="{% url 'android_download' %}">Download Android App</a>
-    </div>
-  </section>
-
 </div>
 {% endblock %}

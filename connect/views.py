@@ -149,7 +149,7 @@ def android_download(request):
     apk_url = (
         static(apk_static_path)
         if has_local_apk
-        else "https://github.com/hraj065-blip/GIMconnect/releases/latest/download/gim-connect-release.apk"
+        else "https://github.com/hraj065-blip/GIMconnect/releases/latest/download/Connect.apk"
     )
 
     return render(

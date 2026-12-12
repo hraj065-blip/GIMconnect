@@ -17,7 +17,7 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
-    private static final String SYSTEM_BAR_SURFACE = "#F6F1E8";
+    private static final String SYSTEM_BAR_SURFACE = "#F7F2EE";
     private static final String MESSAGE_CHANNEL_ID = "gim_connect_messages";
 
     @Override
