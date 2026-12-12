@@ -34,6 +34,8 @@ from .models import (
     RevealRequest,
     PushDevice,
     User,
+    email_lookup_for,
+    normalize_email,
 )
 from .services import (
     cancel_request,
@@ -171,9 +173,7 @@ def signup(request):
         try:
             with transaction.atomic():
                 user = form.save(commit=False)
-                user.email = user.email.lower().strip()
-                # Set photo_status to PENDING automatically so the dashboard prompts them
-                user.photo_status = User.PhotoStatus.PENDING 
+                user.email = normalize_email(user.email)
                 user.save()
                 otp = EmailOTP.issue(user.email)
 
@@ -190,7 +190,7 @@ def signup(request):
                 )
 
         except BadHeaderError:
-            logger.warning("signup: BadHeaderError for email %s", form.cleaned_data.get("email"))
+            logger.warning("signup: BadHeaderError while preparing verification email")
             form.add_error("email", "Invalid email address.")
             return render(request, "connect/signup.html", {"form": form})
 
@@ -203,16 +203,33 @@ def signup(request):
             )
             return render(request, "connect/signup.html", {"form": form})
 
-        request.session["verification_email"] = user.email
+        # Keep only the keyed lookup in the session store. The address itself
+        # remains encrypted in the account and OTP tables.
+        request.session["verification_email_lookup"] = user.email_lookup
+        request.session.pop("verification_email", None)
         messages.success(request, "We sent a six-digit code to your GIM email.")
         return redirect("verify_email")
 
     return render(request, "connect/signup.html", {"form": form})
 
 def verify_email(request):
-    email = request.session.get("verification_email")
-    if not email:
+    email_lookup = request.session.get("verification_email_lookup")
+    if not email_lookup:
+        # Upgrade sessions created before the email-lookup flow without
+        # keeping their plaintext address in the session store.
+        legacy_email = request.session.pop("verification_email", None)
+        if legacy_email:
+            email_lookup = email_lookup_for(legacy_email)
+            request.session["verification_email_lookup"] = email_lookup
+    if not email_lookup:
         return redirect("signup")
+    request.session.pop("verification_email", None)
+
+    user = User.objects.filter(email_lookup=email_lookup).first()
+    if not user:
+        request.session.pop("verification_email_lookup", None)
+        return redirect("signup")
+    email = user.email
 
     form = OTPForm(request.POST or None)
 
@@ -220,26 +237,26 @@ def verify_email(request):
         code = form.cleaned_data["code"].strip()
         otp = (
             EmailOTP.objects
-            .filter(email=email, code=code)
+            .filter(email_lookup=email_lookup, code=code)
             .order_by("-created_at")
             .first()
         )
 
         if not otp or not otp.is_valid:
             form.add_error("code", "That code is invalid or has expired.")
-            logger.info("verify_email: failed attempt for %s", email)
+            logger.info("verify_email: invalid or expired code")
         else:
             with transaction.atomic():
                 otp.used_at = timezone.now()
                 otp.save(update_fields=["used_at"])
 
-                user = get_object_or_404(User, email=email)
                 user.email_verified = True
                 user.save(update_fields=["email_verified"])
 
+            request.session.pop("verification_email_lookup", None)
             request.session.pop("verification_email", None)
             login(request, user, backend="django.contrib.auth.backends.ModelBackend")
-            logger.info("verify_email: verified %s", email)
+            logger.info("verify_email: account email verified")
             return redirect("onboarding")
 
     return render(request, "connect/verify_email.html", {"form": form, "email": email})
@@ -275,9 +292,11 @@ def dashboard(request):
     # ── NEW: Catch photo uploads directly from the dashboard ──
     if request.method == "POST" and "photo" in request.FILES:
         request.user.photo = request.FILES["photo"]
-        request.user.photo_status = User.PhotoStatus.PENDING
-        request.user.save(update_fields=["photo", "photo_status"])
-        messages.success(request, "Your selfie has been uploaded and is pending review!")
+        request.user.save(update_fields=["photo"])
+        messages.success(
+            request,
+            "Your photo is saved. It may be shown during a reveal after both people agree.",
+        )
         return redirect("dashboard")
 
     active_base = request.user.active_connections()
@@ -714,8 +733,14 @@ def reveal_decide(request, pk, action):
 
     try:
         if action == "confirm":
-            complete_reveal(reveal, woman=request.user)
-            messages.success(request, "Identities revealed. Enjoy the moment.")
+            completed_reveal = complete_reveal(reveal, woman=request.user)
+            if completed_reveal.status == RevealRequest.Status.REVEALED:
+                messages.success(request, "Identities revealed. Enjoy the moment.")
+            else:
+                messages.info(
+                    request,
+                    "The review window closed. The conversation stays anonymous.",
+                )
         else:
             cancel_reveal(reveal, woman=request.user)
             messages.info(
@@ -764,12 +789,13 @@ def resend_verification(request):
             fail_silently=False,
         )
 
-        request.session["verification_email"] = user.email
+        request.session["verification_email_lookup"] = user.email_lookup
+        request.session.pop("verification_email", None)
         messages.success(request, "A new six-digit code has been sent to your GIM email.")
         return redirect("verify_email")
 
     except Exception:
-        logger.exception("resend_verification: failed to send new OTP for %s", user.email)
+        logger.exception("resend_verification: failed to send a new OTP")
         messages.error(
             request, 
             "We could not send a new verification email right now. Please try again later."
@@ -785,13 +811,9 @@ def account_settings(request):
         user = form.save(commit=False)
 
         if "photo" in form.changed_data:
-            user.photo_status = User.PhotoStatus.PENDING
-            # Photo is optional for both genders and never blocks eligibility.
             messages.info(
                 request,
-                "Your photo has been submitted for review. "
-                "It will appear during identity reveals once approved. "
-                "Your connections are not affected.",
+                "Your photo is saved. It may be shown during a reveal after both people agree.",
             )
 
         user.save()

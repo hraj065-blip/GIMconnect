@@ -45,7 +45,7 @@ def _eligible_candidates(requester, now):
         is_active=True,
         is_available=True,          # paused users excluded from pool
     )
-    # Photo is optional for both genders — no photo_status gate in matching.
+    # Photos are optional and never gate access to matching.
 
     candidates = User.objects.filter(**base_filters).exclude(pk=requester.pk)
     if getattr(settings, "ENABLE_AUTOPAUSE_FEATURE", True):
@@ -246,7 +246,7 @@ def process_timers(now=None):
         status=RevealRequest.Status.WINDOW_OPEN,
         window_expires_at__lte=now,
     ):
-        complete_reveal(reveal, now=now)
+        expire_reveal_review(reveal, now=now)
     return expired_request_count
 
 
@@ -327,9 +327,8 @@ def woman_reconfirm(reveal, woman, now=None):
 
 
 @transaction.atomic
-def complete_reveal(reveal, woman=None, now=None):
-    """Finalise a reveal — either triggered by the woman confirming or by the
-    3-minute window auto-expiring (process_timers calls this with woman=None)."""
+def complete_reveal(reveal, woman, now=None):
+    """Finalise a reveal only after the woman explicitly confirms it."""
     now = now or timezone.now()
     reveal = (
         RevealRequest.objects.select_for_update()
@@ -338,8 +337,12 @@ def complete_reveal(reveal, woman=None, now=None):
     )
     if reveal.status != RevealRequest.Status.WINDOW_OPEN:
         raise ValidationError("The reveal photo window is not open.")
-    if woman is not None and woman.pk != reveal.connection.woman_id:
+    if woman.pk != reveal.connection.woman_id:
         raise PermissionDenied
+    if not reveal.window_expires_at:
+        raise ValidationError("The reveal review window has no expiry time.")
+    if reveal.window_expires_at <= now:
+        return expire_reveal_review(reveal, now=now)
     reveal.status = RevealRequest.Status.REVEALED
     reveal.resolved_at = now
     reveal.save(update_fields=["status", "resolved_at"])
@@ -347,6 +350,31 @@ def complete_reveal(reveal, woman=None, now=None):
     connection.identities_revealed = True
     connection.revealed_at = now
     connection.save(update_fields=["identities_revealed", "revealed_at"])
+    return reveal
+
+
+@transaction.atomic
+def expire_reveal_review(reveal, now=None):
+    """Keep the conversation anonymous when the review window times out."""
+    now = now or timezone.now()
+    reveal = (
+        RevealRequest.objects.select_for_update()
+        .select_related("connection")
+        .get(pk=reveal.pk)
+    )
+    if (
+        reveal.status != RevealRequest.Status.WINDOW_OPEN
+        or not reveal.window_expires_at
+        or reveal.window_expires_at > now
+    ):
+        return reveal
+
+    reveal.status = RevealRequest.Status.CANCELLED
+    reveal.resolved_at = now
+    reveal.save(update_fields=["status", "resolved_at"])
+    connection = reveal.connection
+    connection.reveal_cooldown_until = now + DAY
+    connection.save(update_fields=["reveal_cooldown_until"])
     return reveal
 
 

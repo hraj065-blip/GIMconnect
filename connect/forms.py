@@ -1,8 +1,8 @@
 from django import forms
 from django.conf import settings
-from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm, UserCreationForm
 
-from .models import Report, User
+from .models import Report, User, email_lookup_for, normalize_email
 
 
 class StyledFormMixin:
@@ -18,10 +18,12 @@ class SignupForm(StyledFormMixin, UserCreationForm):
         fields = ("display_name", "email", "gender")
 
     def clean_email(self):
-        email = self.cleaned_data["email"].lower()
+        email = normalize_email(self.cleaned_data["email"])
         domain = email.rsplit("@", 1)[-1]
         if domain not in settings.GIM_ALLOWED_EMAIL_DOMAINS:
             raise forms.ValidationError("Use your GIM institutional email address.")
+        if User.objects.filter(email_lookup=email_lookup_for(email)).exists():
+            raise forms.ValidationError("An account with this GIM email already exists.")
         return email
 
 
@@ -32,6 +34,15 @@ class OTPForm(StyledFormMixin, forms.Form):
 
 class LoginForm(StyledFormMixin, AuthenticationForm):
     username = forms.EmailField(label="GIM email")
+
+
+class EncryptedPasswordResetForm(PasswordResetForm):
+    def get_users(self, email):
+        users = User._default_manager.filter(
+            email_lookup=email_lookup_for(email),
+            is_active=True,
+        )
+        return (user for user in users if user.has_usable_password())
 
 
 class MessageForm(StyledFormMixin, forms.Form):
@@ -55,12 +66,14 @@ class SettingsForm(forms.ModelForm):
         model = User
         fields = ["display_name", "mockup_fun_name", "anonymous_intro", "photo"]
         labels = {
-            "mockup_fun_name": "Mockup fun name",
-            "anonymous_intro": "Anonymous intro",
+            "mockup_fun_name": "Nickname (optional)",
+            "anonymous_intro": "A little about you (optional)",
+            "photo": "Profile photo (optional)",
         }
         help_texts = {
-            "mockup_fun_name": "Optional. Shown before identity reveal. Disrespectful names can be reported.",
-            "anonymous_intro": "Optional. Maximum 60 words. Shown only to active anonymous connections before reveal.",
+            "mockup_fun_name": "Your match sees this nickname in chat while your real name stays hidden.",
+            "anonymous_intro": "Up to 60 words. Give your match an easy conversation starter.",
+            "photo": "Optional. It may be shown during the identity reveal flow.",
         }
         widgets = {
             "anonymous_intro": forms.Textarea(attrs={"rows": 4, "placeholder": "A tiny anonymous intro, if you want one."}),

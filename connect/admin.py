@@ -1,85 +1,126 @@
 from django.contrib import admin
-from django.utils.html import format_html
-from django.urls import path, reverse
-from django.shortcuts import redirect
-from .models import (
-    User, Connection, ConnectionRequest, Message, RevealRequest, Block, EmailOTP, Report, PushDevice
-)
+
+from .models import Report, User
+
 
 @admin.register(User)
 class UserAdmin(admin.ModelAdmin):
-    # Determine what columns show up on the main user list
-    list_display = ('email', 'display_name', 'mockup_fun_name', 'gender', 'photo_status', 'photo_preview', 'quick_actions')
-    
-    # Adds a filter sidebar to instantly see "Pending" users
-    list_filter = ('photo_status', 'email_verified', 'gender')
-    search_fields = ('email', 'display_name', 'mockup_fun_name', 'anonymous_intro')
-    ordering = ('-date_joined',)
+    """Show account state without exposing members' identity details."""
 
-    def photo_preview(self, obj):
-        """Renders a thumbnail of the selfie directly in the list view."""
-        if obj.photo:
-            # Using Cloudinary URL directly
-            return format_html(
-                '<img src="{}" style="height: 80px; width: 80px; object-fit: cover; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);" />',
-                obj.photo.url
+    list_display = (
+        "id",
+        "date_joined",
+        "email_verified",
+        "onboarding_complete",
+        "is_available",
+        "is_blocked",
+        "suspended_until",
+    )
+    list_filter = (
+        "email_verified",
+        "onboarding_complete",
+        "is_available",
+        "is_blocked",
+    )
+    ordering = ("-date_joined",)
+    fields = (
+        "id",
+        "date_joined",
+        "email_verified",
+        "onboarding_complete",
+        "is_available",
+        "is_blocked",
+        "suspended_until",
+    )
+    readonly_fields = ("id", "date_joined")
+
+    def get_queryset(self, request):
+        return (
+            super()
+            .get_queryset(request)
+            .filter(reports_received__isnull=False)
+            .distinct()
+            .defer(
+                "email",
+                "email_lookup",
+                "display_name",
+                "first_name",
+                "last_name",
+                "mockup_fun_name",
+                "anonymous_intro",
+                "photo",
             )
-        return "No Photo"
-    photo_preview.short_description = "Selfie"
+        )
 
-    def quick_actions(self, obj):
-        """Creates one-click Approve/Reject buttons for pending photos."""
-        if obj.photo_status == 'pending' and obj.photo:
-            approve_url = reverse('admin:approve_photo', args=[obj.pk])
-            reject_url = reverse('admin:reject_photo', args=[obj.pk])
-            
-            return format_html(
-                '<a class="button" style="background-color: #28a745; color: white; padding: 6px 12px; border-radius: 6px; text-decoration: none; margin-right: 8px; font-weight: bold;" href="{}">Approve</a>'
-                '<a class="button" style="background-color: #dc3545; color: white; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-weight: bold;" href="{}">Reject</a>',
-                approve_url, reject_url
-            )
-        elif obj.photo_status == 'approved':
-            return format_html('<span style="color: #28a745; font-weight: bold;">✓ Approved</span>')
-        elif obj.photo_status == 'rejected':
-            return format_html('<span style="color: #dc3545; font-weight: bold;">✗ Rejected</span>')
-        return ""
-    quick_actions.short_description = "Moderation"
+    def has_add_permission(self, request):
+        # Accounts are created through the verified signup flow.
+        return False
 
-    def get_urls(self):
-        """Registers the custom URL routes for the Approve/Reject buttons."""
-        urls = super().get_urls()
-        custom_urls = [
-            path('<int:pk>/approve-photo/', self.admin_site.admin_view(self.approve_photo), name='approve_photo'),
-            path('<int:pk>/reject-photo/', self.admin_site.admin_view(self.reject_photo), name='reject_photo'),
-        ]
-        return custom_urls + urls
-
-    def approve_photo(self, request, pk):
-        """Logic to approve the photo and return to the list."""
-        user = self.get_object(request, pk)
-        if user:
-            user.photo_status = User.PhotoStatus.APPROVED
-            user.save(update_fields=['photo_status'])
-            self.message_user(request, f"Successfully approved the photo for {user.display_name}.")
-        # Redirect back to the user list. (Assumes your app is named 'connect')
-        return redirect('admin:connect_user_changelist')
-
-    def reject_photo(self, request, pk):
-        """Logic to reject the photo and return to the list."""
-        user = self.get_object(request, pk)
-        if user:
-            user.photo_status = User.PhotoStatus.REJECTED
-            user.save(update_fields=['photo_status'])
-            self.message_user(request, f"Rejected the photo for {user.display_name}.", level='WARNING')
-        return redirect('admin:connect_user_changelist')
+    def save_model(self, request, obj, form, change):
+        # Persist only the status fields shown in this restricted form. This
+        # keeps deferred identity fields out of the admin save path as well.
+        changed_fields = set(form.changed_data)
+        if changed_fields:
+            obj.save(update_fields=changed_fields)
 
 
-# Optional: Register your other models so they appear in the admin too!
-admin.site.register(Connection)
-admin.site.register(ConnectionRequest)
-admin.site.register(Message)
-admin.site.register(RevealRequest)
-admin.site.register(Block)
-admin.site.register(EmailOTP)
-admin.site.register(Report)
-admin.site.register(PushDevice)
+@admin.register(Report)
+class ReportAdmin(admin.ModelAdmin):
+    """Expose a reported member's identity only inside that report case."""
+
+    list_display = (
+        "id",
+        "reported_member_name",
+        "reported_member_email",
+        "severity",
+        "status",
+        "created_at",
+    )
+    list_filter = ("severity", "status", "created_at")
+    ordering = ("-created_at",)
+    fields = (
+        "reported_member_name",
+        "reported_member_email",
+        "reporter_member_id",
+        "connection",
+        "reason",
+        "severity",
+        "status",
+        "created_at",
+    )
+    readonly_fields = (
+        "reported_member_name",
+        "reported_member_email",
+        "reporter_member_id",
+        "connection",
+        "reason",
+        "severity",
+        "created_at",
+    )
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related("reported_user")
+
+    @admin.display(description="Reported member", ordering="reported_user_id")
+    def reported_member_name(self, obj):
+        return obj.reported_user.display_name
+
+    @admin.display(description="Reported email")
+    def reported_member_email(self, obj):
+        return obj.reported_user.email
+
+    @admin.display(description="Reporter member ID")
+    def reporter_member_id(self, obj):
+        return f"GIM member #{obj.reporter_id}"
+
+    def has_add_permission(self, request):
+        # Reports must be submitted by a member from a real connection.
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+admin.site.site_header = "GIM Connect moderation"
+admin.site.site_title = "GIM Connect moderation"
+admin.site.index_title = "Member safety"

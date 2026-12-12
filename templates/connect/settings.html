@@ -23,17 +23,27 @@
         {{ user.email }}
       </span>
       <span style="display: block;">
-        <b style="color: var(--muted); display: inline-block; width: 90px;">Verification</b> 
-        <strong>{{ user.get_photo_status_display }}</strong>
+        {% if user.photo %}
+          <b style="color: var(--muted); display: inline-block; width: 90px;">Photo</b>
+          <strong>Uploaded — optional to share</strong>
+        {% else %}
+          <b style="color: var(--muted); display: inline-block; width: 90px;">Photo</b>
+          <strong>Not uploaded — optional</strong>
+        {% endif %}
       </span>
     </div>
 
     <div class="settings-note">
-      <strong>Your anonymous card</strong>
+      <strong>Your identity stays private</strong>
+      <p>Your name and email are encrypted in storage. A connection sees them only after both people accept and she confirms after the photo review. Moderators can access them only if an account is reported.</p>
+    </div>
+
+    <div class="settings-note">
+      <strong>Your chat nickname and intro</strong>
       <p>
-        The mockup fun name and intro are optional. They appear only inside active
-        anonymous conversations before identity reveal. Keep it respectful —
-        offensive or disrespectful names can be reported.
+        Both are optional. Your match sees them in chat before identities are
+        revealed. Add a profile photo only if you are comfortable sharing it
+        during the reveal flow.
       </p>
     </div>
 

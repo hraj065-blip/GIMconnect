@@ -2,14 +2,14 @@
 {% block title %}Before you begin{% endblock %}
 {% block content %}
 <section class="onboarding-shell">
-  <span class="eyebrow">Before your first connection</span><h1>A small space deserves clear expectations.</h1>
+  <span class="eyebrow">Before your first connection</span><h1>A few simple ways to make this feel good for everyone.</h1>
   <div class="onboarding-grid">
-    <article class="info-card"><span>01</span><h3>Be kind while anonymous</h3><p>Anonymity protects vulnerability. It is never permission to disrespect someone.</p></article>
-    <article class="info-card"><span>02</span><h3>Respect a no</h3><p>Anyone can end a conversation or decline a reveal without explanation.</p></article>
-    <article class="info-card"><span>03</span><h3>Keep identity private</h3><p>Do not pressure anyone for identifying details before a mutual reveal.</p></article>
-    <article class="info-card"><span>04</span><h3>Know the reveal flow</h3><p>The woman always receives a protected three-minute photo review window before mutual reveal.</p></article>
+    <article class="info-card"><span>01</span><h3>Be kind in every chat</h3><p>Anonymity is there to make introductions easier, not to excuse disrespect.</p></article>
+    <article class="info-card"><span>02</span><h3>A no is enough</h3><p>Either person can decline a reveal or end a conversation without explaining why.</p></article>
+    <article class="info-card"><span>03</span><h3>Let people share at their pace</h3><p>Do not pressure someone to share their name, social accounts, or other identifying details.</p></article>
+    <article class="info-card"><span>04</span><h3>Understand the photo review</h3><p>After both people agree to continue, she gets a three-minute review window. She must confirm before names and emails are shared.</p></article>
   </div>
-  {% if user.gender == "M" %}<div class="notice">When a reveal reaches the photo window, she sees your photo for three minutes and may decline. If she takes no action, the reveal proceeds automatically.</div>{% endif %}
+  {% if user.gender == "M" %}<div class="notice">If you have uploaded a photo, she may see it during the review window. Photos are optional. If she does not confirm within three minutes, the conversation stays anonymous.</div>{% endif %}
   <form method="post">{% csrf_token %}<button class="button">I understand and agree</button></form>
 </section>
 {% endblock %}

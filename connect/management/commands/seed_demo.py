@@ -19,7 +19,6 @@ class Command(BaseCommand):
                     "display_name": name,
                     "gender": gender,
                     "email_verified": True,
-                    "photo_status": User.PhotoStatus.APPROVED,
                     "onboarding_complete": True,
                 },
             )

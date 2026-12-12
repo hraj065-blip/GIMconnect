@@ -16,15 +16,14 @@
   <!-- ── Head ── -->
   <div class="dashboard-head">
     <div>
-      <span class="eyebrow">Your private corner</span>
+      <span class="eyebrow">Your GIM Connect</span>
       <h1>Hello, {{ user.display_name }}.</h1>
       <p class="muted">
-        You have {{ active_count }} of {{ user.connection_cap }}
-        active connection{{ active_count|pluralize }}.
+        {{ active_count }} of {{ user.connection_cap }} conversation{{ active_count|pluralize }} open.
       </p>
     </div>
     {% if not user.is_eligible %}
-      <div class="status-pill">Verification pending</div>
+      <div class="status-pill">Not ready to match</div>
     {% elif not user.is_available %}
       <div class="status-pill paused">Paused</div>
     {% else %}
@@ -81,11 +80,11 @@
     <div class="availability-row {% if not user.is_available %}paused{% endif %}">
       <div class="avail-text">
         {% if user.is_available %}
-          <strong>Available for connections</strong>
-          <p>You're in the pool. Toggle off to pause new matches.</p>
+          <strong>You're open to meeting someone</strong>
+          <p>Pause matching anytime. Your current chats will stay open.</p>
         {% else %}
           <strong>Matching is paused</strong>
-          <p>You won't receive or make new connections. Active chats continue unaffected.</p>
+          <p>You won't receive or request new connections. Your current chats stay open.</p>
         {% endif %}
       </div>
       <form method="post" action="{% url 'toggle_availability' %}" style="margin:0;">
@@ -104,7 +103,7 @@
     <div class="verification-panel" style="margin-bottom:32px;">
       <div>
         <span class="eyebrow">Account setup</span>
-        <h2>Complete verification to enter the pool.</h2>
+        <h2>Finish setup to start matching.</h2>
       </div>
       <div class="check-list">
         <span class="{% if user.email_verified %}done{% endif %}">Email verified</span>
@@ -133,8 +132,8 @@
       {% elif waiting_request %}
         <div>
           <span class="pulse"></span>
-          <strong>Looking for the right open spot</strong>
-          <p>Your lobby request expires and is refunded at {{ waiting_request.expires_at|date:"g:i A, M j" }}.</p>
+          <strong>Looking for someone to connect with</strong>
+          <p>Your request stays open until {{ waiting_request.expires_at|date:"g:i A, M j" }}. If no match is available by then, you can request again.</p>
         </div>
         <form method="post" action="{% url 'cancel_waiting_request' waiting_request.pk %}">
           {% csrf_token %}
@@ -142,22 +141,22 @@
         </form>
       {% elif can_request %}
         <div>
-          <strong>Open a new conversation</strong>
-          <p>One intentional request. We'll connect you when a compatible spot is available.</p>
+          <strong>Ready for a new conversation?</strong>
+          <p>We’ll look for someone who is available. You can have another chat when you have an open spot.</p>
         </div>
         <form method="post" action="{% url 'new_request' %}">
           {% csrf_token %}
-          <button class="button" type="submit">Request connection</button>
+          <button class="button" type="submit">Find a connection</button>
         </form>
       {% elif active_count >= user.connection_cap %}
         <div>
-          <strong>Your connection spaces are full</strong>
-          <p>When one conversation ends, your next request window can begin.</p>
+          <strong>You’re at your conversation limit</strong>
+          <p>End a chat or wait for one to close before requesting another connection.</p>
         </div>
       {% else %}
         <div>
-          <strong>Your next request is resting</strong>
-          <p>The rolling window opens again at {{ user.request_available_at|date:"g:i A, M j" }}.</p>
+          <strong>Your next connection request</strong>
+          <p>You can request another connection at {{ user.request_available_at|date:"g:i A, M j" }}.</p>
         </div>
       {% endif %}
     </div>
@@ -170,8 +169,8 @@
           </svg>
         </span>
         <div>
-          <strong>Give yourself a fun alias — optional</strong>
-          <p>Pick a playful name and write a short bio so your match gets a sense of you before any photos are shared. <a href="{% url 'settings' %}">Set it in Settings</a>.</p>
+          <strong>Add a nickname — optional</strong>
+          <p>Choose a name and a short intro your match will see in chat. Your real name stays hidden until reveal. <a href="{% url 'settings' %}">Add yours in Settings</a>.</p>
         </div>
       </div>
     {% endif %}
@@ -184,15 +183,15 @@
           </svg>
         </span>
         <div>
-          <strong>Add a photo — optional</strong>
-          <p>Stays hidden until a mutual reveal. <a href="{% url 'settings' %}">Upload in Settings</a> whenever you're ready.</p>
+          <strong>Add a profile photo — optional</strong>
+          <p>A photo may be shown during the reveal flow. <a href="{% url 'settings' %}">Add one in Settings</a> whenever you’re comfortable.</p>
         </div>
       </div>
     {% endif %}
   {% endif %}
   <!-- ── Active connections ── -->
   <div class="section-title">
-    <h2>Active connections</h2>
+    <h2>Your conversations</h2>
     <span>{{ active_count }} open</span>
   </div>
   <div class="connection-grid">
@@ -247,13 +246,13 @@
     {% empty %}
       <div class="empty-state">
         <div class="empty-rings"></div>
-        <h3>No active conversations yet</h3>
-        <p>Your next good conversation can start quietly.</p>
+        <h3>No conversations yet</h3>
+        <p>When you’re ready, find a connection and start with a simple hello.</p>
       </div>
     {% endfor %}
   </div>
   {% if history %}
-    <div class="section-title" style="margin-top:40px;"><h2>Recent history</h2></div>
+    <div class="section-title" style="margin-top:40px;"><h2>Past conversations</h2></div>
     <div class="history-list">
       {% for connection in history %}
         <a href="{% url 'chat' connection.pk %}">

@@ -193,6 +193,8 @@ AI_BOOTSTRAP_ENABLED = False
 FIREBASE_SERVICE_ACCOUNT_JSON = os.environ.get("FIREBASE_SERVICE_ACCOUNT_JSON", "").strip()
 FCM_PROJECT_ID = os.environ.get("FCM_PROJECT_ID", "").strip()
 DJANGO_ENCRYPTION_KEY = os.environ.get("DJANGO_ENCRYPTION_KEY", "").strip()
+DJANGO_PII_ENCRYPTION_KEY = os.environ.get("DJANGO_PII_ENCRYPTION_KEY", "").strip()
+DJANGO_PII_LOOKUP_KEY = os.environ.get("DJANGO_PII_LOOKUP_KEY", "").strip()
 ENABLE_AUTOPAUSE_FEATURE = os.environ.get("ENABLE_AUTOPAUSE_FEATURE", "1").lower() in {
     "1",
     "true",

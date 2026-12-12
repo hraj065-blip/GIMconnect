@@ -1,3 +1,5 @@
+import hashlib
+import hmac
 import secrets
 from datetime import timedelta
 
@@ -11,6 +13,105 @@ from django.db.models import Q
 from django.utils import timezone
 
 ENCRYPTED_MESSAGE_PREFIX = "gimenc:v1:"
+ENCRYPTED_PII_PREFIX = "gimpii:v1:"
+
+
+def normalize_email(value):
+    return BaseUserManager.normalize_email(value or "").strip().lower()
+
+
+def email_lookup_for(value):
+    """Return a keyed, deterministic lookup token without storing the email."""
+    key = getattr(settings, "DJANGO_PII_LOOKUP_KEY", "")
+    if not key:
+        raise ImproperlyConfigured(
+            "DJANGO_PII_LOOKUP_KEY must be set before account data can be read or written."
+        )
+    normalized = normalize_email(value)
+    return hmac.new(key.encode("utf-8"), normalized.encode("utf-8"), hashlib.sha256).hexdigest()
+
+
+def _pii_fernet():
+    key = getattr(settings, "DJANGO_PII_ENCRYPTION_KEY", "")
+    if not key:
+        raise ImproperlyConfigured(
+            "DJANGO_PII_ENCRYPTION_KEY must be set to encrypt account names and email addresses."
+        )
+    try:
+        return Fernet(key.encode("utf-8"))
+    except (TypeError, ValueError) as exc:
+        raise ImproperlyConfigured(
+            "DJANGO_PII_ENCRYPTION_KEY is not a valid Fernet key."
+        ) from exc
+
+
+def encrypt_pii(value):
+    if value in (None, ""):
+        return value
+    value = str(value)
+    fernet = _pii_fernet()
+    if value.startswith(ENCRYPTED_PII_PREFIX):
+        token = value[len(ENCRYPTED_PII_PREFIX):]
+        try:
+            fernet.decrypt(token.encode("utf-8")).decode("utf-8")
+            return value
+        except (InvalidToken, UnicodeDecodeError):
+            # A user may enter text that resembles our marker. Encrypt it
+            # unless it is a valid token created by this encryption key.
+            pass
+    token = fernet.encrypt(value.encode("utf-8")).decode("utf-8")
+    return f"{ENCRYPTED_PII_PREFIX}{token}"
+
+
+def decrypt_pii(value):
+    if value in (None, ""):
+        return value
+    if not value.startswith(ENCRYPTED_PII_PREFIX):
+        raise ImproperlyConfigured(
+            "Plaintext account data was found in an encrypted field. Run the account-privacy migration."
+        )
+    token = value[len(ENCRYPTED_PII_PREFIX):]
+    try:
+        return _pii_fernet().decrypt(token.encode("utf-8")).decode("utf-8")
+    except (InvalidToken, UnicodeDecodeError) as exc:
+        raise ImproperlyConfigured(
+            "Account data could not be decrypted. Check DJANGO_PII_ENCRYPTION_KEY."
+        ) from exc
+
+
+class PIIEncryptedFieldMixin:
+    """Encrypt a clear value on write and decrypt it after database reads."""
+
+    def db_type(self, connection):
+        # Fernet's base64 token is longer than the corresponding clear value.
+        return self.pii_db_type
+
+    pii_db_type = "varchar(512)"
+
+    def get_prep_value(self, value):
+        value = super().get_prep_value(value)
+        if hasattr(value, "name"):
+            value = value.name
+        return encrypt_pii(value)
+
+    def from_db_value(self, value, expression, connection):
+        return decrypt_pii(value)
+
+
+class PIIEncryptedCharField(PIIEncryptedFieldMixin, models.CharField):
+    pass
+
+
+class PIIEncryptedEmailField(PIIEncryptedFieldMixin, models.EmailField):
+    pass
+
+
+class PIIEncryptedTextField(PIIEncryptedFieldMixin, models.TextField):
+    pii_db_type = "text"
+
+
+class PIIEncryptedImageField(PIIEncryptedFieldMixin, models.ImageField):
+    pass
 
 
 def _message_fernet():
@@ -29,7 +130,7 @@ class UserManager(BaseUserManager):
     def _create_user(self, email, password, **extra_fields):
         if not email:
             raise ValueError("Email is required")
-        email = self.normalize_email(email).lower()
+        email = normalize_email(email)
         user = self.model(email=email, **extra_fields)
         user.set_password(password)
         user.save(using=self._db)
@@ -44,11 +145,13 @@ class UserManager(BaseUserManager):
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
         extra_fields.setdefault("email_verified", True)
-        extra_fields.setdefault("photo_status", "approved")
         extra_fields.setdefault("onboarding_complete", True)
         if extra_fields.get("is_staff") is not True or extra_fields.get("is_superuser") is not True:
             raise ValueError("Superuser must have is_staff=True and is_superuser=True")
         return self._create_user(email, password, **extra_fields)
+
+    def get_by_natural_key(self, username):
+        return self.get(email_lookup=email_lookup_for(username))
 
 
 class User(AbstractUser):
@@ -56,29 +159,24 @@ class User(AbstractUser):
         MAN = "M", "Man"
         WOMAN = "F", "Woman"
 
-    class PhotoStatus(models.TextChoices):
-        PENDING = "pending", "Pending review"
-        APPROVED = "approved", "Approved"
-        REJECTED = "rejected", "Rejected"
-
     username = None
-    email = models.EmailField(unique=True)
-    display_name = models.CharField(max_length=80)
-    mockup_fun_name = models.CharField(
+    email = PIIEncryptedEmailField(max_length=254, unique=True)
+    email_lookup = models.CharField(max_length=64, unique=True, editable=False)
+    display_name = PIIEncryptedCharField(max_length=80)
+    first_name = PIIEncryptedCharField(max_length=150, blank=True)
+    last_name = PIIEncryptedCharField(max_length=150, blank=True)
+    mockup_fun_name = PIIEncryptedCharField(
         max_length=48,
         blank=True,
         help_text="Optional anonymous display name shown before identity reveal.",
     )
-    anonymous_intro = models.TextField(
+    anonymous_intro = PIIEncryptedTextField(
         blank=True,
         help_text="Optional short anonymous intro shown before identity reveal. Maximum 60 words.",
     )
     gender = models.CharField(max_length=1, choices=Gender.choices)
-    photo = models.ImageField(upload_to="verification_photos/%Y/%m/", blank=True)
+    photo = PIIEncryptedImageField(upload_to="verification_photos/%Y/%m/", blank=True)
     email_verified = models.BooleanField(default=False)
-    photo_status = models.CharField(
-        max_length=12, choices=PhotoStatus.choices, default=PhotoStatus.PENDING
-    )
     onboarding_complete = models.BooleanField(default=False)
     request_available_at = models.DateTimeField(default=timezone.now)
     last_active_at = models.DateTimeField(default=timezone.now)
@@ -109,8 +207,17 @@ class User(AbstractUser):
     REQUIRED_FIELDS = ["display_name", "gender"]
     objects = UserManager()
 
+    def save(self, *args, **kwargs):
+        update_fields = kwargs.get("update_fields")
+        if update_fields is None or "email" in update_fields:
+            self.email = normalize_email(self.email)
+            self.email_lookup = email_lookup_for(self.email)
+            if update_fields is not None:
+                kwargs["update_fields"] = set(update_fields) | {"email_lookup"}
+        super().save(*args, **kwargs)
+
     def __str__(self):
-        return self.email
+        return f"GIM member #{self.pk}" if self.pk else "GIM member"
 
     @property
     def is_suspended(self):
@@ -152,7 +259,8 @@ class User(AbstractUser):
 
 
 class EmailOTP(models.Model):
-    email = models.EmailField(db_index=True)
+    email = PIIEncryptedEmailField(max_length=254)
+    email_lookup = models.CharField(max_length=64)
     code = models.CharField(max_length=6)
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField()
@@ -160,16 +268,20 @@ class EmailOTP(models.Model):
 
     class Meta:
         indexes = [
-            models.Index(fields=["email", "code"]),
+            models.Index(
+                fields=["email_lookup", "code"],
+                name="connect_otp_hash_code_idx",
+            ),
         ]
 
     def __str__(self):
-        return f"OTP for {self.email}"
+        return f"Email verification code #{self.pk}"
 
     @classmethod
     def issue(cls, email):
         return cls.objects.create(
-            email=email.lower(),
+            email=normalize_email(email),
+            email_lookup=email_lookup_for(email),
             code=f"{secrets.randbelow(1_000_000):06d}",
             expires_at=timezone.now() + timedelta(minutes=10),
         )

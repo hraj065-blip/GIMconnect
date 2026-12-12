@@ -3,7 +3,7 @@ from django.urls import path, reverse_lazy
 from django.contrib.staticfiles.storage import staticfiles_storage
 from django.views.generic.base import RedirectView
 
-from .forms import LoginForm
+from .forms import EncryptedPasswordResetForm, LoginForm
 from . import views
 
 urlpatterns = [
@@ -19,6 +19,7 @@ urlpatterns = [
     path(
         "password-reset/",
         auth_views.PasswordResetView.as_view(
+            form_class=EncryptedPasswordResetForm,
             template_name="registration/password_reset_form.html",
             email_template_name="registration/password_reset_email.html",
             subject_template_name="registration/password_reset_subject.txt",

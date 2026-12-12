@@ -124,10 +124,8 @@
                     data-expires="{{ reveal.window_expires_at|date:'c' }}">3:00</span>
               to decide
             </strong>
-            <div class="photo-review-email">{{ connection.man.email }}</div>
             <p>
-              Confirm to reveal both identities, or keep anonymous.
-              If you take no action the reveal confirms automatically.
+              Confirm to reveal both identities. If you do not choose, the chat stays anonymous.
             </p>
             <div class="inline-actions">
               <form method="post" action="{% url 'reveal_decide' reveal.pk 'reject' %}">
@@ -145,8 +143,8 @@
       {% elif reveal.status == "window_open" %}
         {# ── Man's view while woman is in the 3-min window ── #}
         <div>
-          <strong>Photo review in progress</strong>
-          <p>Identities will be revealed when the protected window completes.</p>
+            <strong>Photo review in progress</strong>
+          <p>She can confirm the reveal or keep the conversation anonymous.</p>
         </div>
       {% endif %}
 
@@ -167,7 +165,7 @@
         <span class="eyebrow">Before reveal</span>
         <strong>{{ anonymous_display_name }}</strong>
         <p>{{ anonymous_intro }}</p>
-        <small>Names and photos stay hidden until the mutual reveal flow completes.</small>
+        <small>Names and emails stay hidden until the reveal is confirmed.</small>
       </div>
     {% endif %}
 
@@ -254,7 +252,7 @@
         <button class="lightbox-close" id="bio-modal-close" aria-label="Close bio">✕</button>
         <span class="eyebrow">About {{ anonymous_display_name }}</span>
         <p>{{ anonymous_intro }}</p>
-        <small>Names and photos stay hidden until the mutual reveal flow completes.</small>
+        <small>Names and emails stay hidden until the reveal is confirmed.</small>
       </div>
     </div>
   {% endif %}
@@ -403,15 +401,6 @@
   }
   .bio-modal-card .lightbox-close:hover { background: rgba(0,0,0,.16); }
 
-  /* ── Email shown during the 3-minute photo review window ───────── */
-  .photo-review-email {
-    font-size: 13px;
-    color: var(--pine);
-    font-weight: 600;
-    opacity: .85;
-    margin: 2px 0 6px;
-    text-transform: lowercase;
-  }
 </style>
 
 <script>

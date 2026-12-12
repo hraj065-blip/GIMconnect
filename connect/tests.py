@@ -28,7 +28,6 @@ class AppTestCase(TestCase):
             "display_name": email.split("@")[0].title(),
             "gender": gender,
             "email_verified": True,
-            "photo_status": User.PhotoStatus.APPROVED,
             "onboarding_complete": True,
             "request_available_at": timezone.now() - timedelta(seconds=1),
         }
@@ -114,14 +113,14 @@ class RevealTests(AppTestCase):
         reveal = woman_reconfirm(reveal, self.woman)
         self.assertEqual(reveal.status, RevealRequest.Status.WINDOW_OPEN)
 
-    def test_window_auto_yes_reveals_both_identities(self):
+    def test_window_timeout_keeps_both_identities_hidden(self):
         reveal = start_reveal(self.connection, self.man)
         reveal = partner_respond(reveal, self.woman, accept=True)
         process_timers(now=reveal.window_expires_at + timedelta(seconds=1))
         self.connection.refresh_from_db()
         reveal.refresh_from_db()
-        self.assertTrue(self.connection.identities_revealed)
-        self.assertEqual(reveal.status, RevealRequest.Status.REVEALED)
+        self.assertFalse(self.connection.identities_revealed)
+        self.assertEqual(reveal.status, RevealRequest.Status.CANCELLED)
 
     def test_woman_can_confirm_during_window(self):
         reveal = start_reveal(self.connection, self.man)

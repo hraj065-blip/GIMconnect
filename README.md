@@ -4,10 +4,11 @@ A Django implementation of the anonymous-first GIM campus dating blueprint.
 
 ## Included
 
-- GIM-domain signup, email OTP, verification-photo review, onboarding, and Django admin
+- GIM-domain signup, email OTP, optional reveal photos, onboarding, and report-based Django moderation
 - Gender-specific connection caps, one outgoing request per rolling 24 hours, lobby queue, expiry/refund, blocking, and seven-day rematch cooldown
 - Anonymous text chat with polling, connection expiry/end controls, reports, and 48-hour safety suspensions
 - Corrected two-path identity reveal flow with the woman's reconfirmation step and protected three-minute photo window
+- Encrypted account identity fields, with admin visibility limited to reported-user cases
 - Timer-processing and demo-seeding management commands
 - Public Android download page and Capacitor Android wrapper in `mobile/`
 - FCM token registration endpoints and optional backend push sending for the Android app
@@ -36,6 +37,9 @@ python -m venv .venv
 .venv/bin/python manage.py runserver
 ```
 
+Set `DJANGO_PII_ENCRYPTION_KEY` and `DJANGO_PII_LOOKUP_KEY` before running the
+first migration. See the key-handling notes below.
+
 Demo accounts use `connect123`:
 
 - `man@gim.ac.in`
@@ -57,6 +61,9 @@ Set these Vercel environment variables before production use:
 ```text
 DJANGO_SECRET_KEY=<long-random-secret>
 DJANGO_DEBUG=False
+DJANGO_ENCRYPTION_KEY=<fernet-key-for-chat-messages>
+DJANGO_PII_ENCRYPTION_KEY=<fernet-key-for-account-pii>
+DJANGO_PII_LOOKUP_KEY=<long-random-secret-for-email-lookups>
 DATABASE_URL=<your-postgres-url>
 EMAIL_HOST_USER=<otp-sender-email>
 EMAIL_HOST_PASSWORD=<smtp-or-app-password>
@@ -67,6 +74,20 @@ CLOUDINARY_API_KEY=<cloudinary-key>
 CLOUDINARY_API_SECRET=<cloudinary-secret>
 FIREBASE_SERVICE_ACCOUNT_JSON=<firebase-service-account-json-for-push>
 ```
+
+Generate the two PII keys once and store them as secrets:
+
+```bash
+python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+Back up the database before running migrations. Migration `0006_encrypt_account_identity`
+encrypts existing names, email addresses, anonymous profile text, and photo paths in place, adds keyed email
+lookup hashes for login and uniqueness, and is intentionally irreversible. Keep
+both PII keys backed up: losing either key will prevent account identity fields
+from being recovered or accounts from being looked up. Deploy the keys before running
+the migration.
 
 If you use a custom domain, also set:
 
