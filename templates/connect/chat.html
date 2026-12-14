@@ -5,16 +5,22 @@
 <section class="chat-shell">
 
   {# ── HEADER ─────────────────────────────────────────────────────────────── #}
-  <header class="chat-header" style="position: relative; z-index: 40;">
-    <a class="back-link" href="{% url 'dashboard' %}">‹ Connections</a>
+  <header class="chat-header">
+    <a class="back-link" href="{% url 'dashboard' %}" aria-label="Back to connections">‹ Connections</a>
     <div class="chat-peer">
-      <span class="chat-peer-orb">
+      {% if connection.identities_revealed and other.photo %}
+        <button type="button" class="chat-peer-orb chat-peer-photo-trigger" data-photo-src="{{ other.photo.url }}" aria-label="View {{ other.display_name }}'s photo">
+          <img class="chat-peer-photo" src="{{ other.photo.url }}" alt="">
+        </button>
+      {% else %}
+        <span class="chat-peer-orb" aria-hidden="true">
         {% if connection.identities_revealed %}
           {{ other.display_name|first }}
         {% elif other.mockup_fun_name %}
           {{ anonymous_display_name|first }}
         {% else %}?{% endif %}
-      </span>
+        </span>
+      {% endif %}
       <div class="chat-peer-copy">
         <strong>
           {% if connection.identities_revealed %}
@@ -24,12 +30,17 @@
             {{ anonymous_display_name }}
           {% endif %}
         </strong>
-        <span>
-          {% if connection.status == "active" and not connection.identities_revealed and anonymous_intro %}
+        {% if connection.identities_revealed %}
+          <span class="chat-peer-status is-revealed">
+            {% if connection.status == "active" %}Identities shared{% else %}Ended · identities shared{% endif %}
+          </span>
+        {% elif connection.status == "active" and anonymous_intro %}
             <button type="button" class="bio-tab" id="bio-tab-btn" aria-haspopup="dialog">View bio</button>
-          {% elif connection.status == "active" %}Private text conversation
-          {% else %}This connection has ended{% endif %}
-        </span>
+        {% elif connection.status == "active" %}
+          <span class="chat-peer-status">Private text conversation</span>
+        {% else %}
+          <span class="chat-peer-status is-ended">This connection has ended</span>
+        {% endif %}
       </div>
     </div>
     <details class="menu">
@@ -49,19 +60,7 @@
   </header>
 
   {# ── IDENTITY / REVEAL PANEL ─────────────────────────────────────────────── #}
-{% if connection.identities_revealed %}
-    <div class="identity-banner">
-      {% if other.photo %}<img src="{{ other.photo.url }}" class="enlargeable-photo" alt="Photo of {{ other.display_name }}">{% endif %}
-      <div>
-        <span class="eyebrow">Identity revealed</span>
-        <strong>
-          {{ other.display_name }}
-          <div style="font-size: 13px; color: var(--pine); font-weight: 500; opacity: 0.8; margin-top: 2px; text-transform: lowercase;">{{ other.email }}</div>
-        </strong>
-      </div>
-    </div>
-
-  {% elif reveal %}
+{% if not connection.identities_revealed and reveal %}
     <div class="reveal-panel">
 
       {% if reveal.status == "pending_partner" and reveal.requester != user %}
@@ -161,7 +160,7 @@
 
     {# 👉 MOVED BIO CARD HERE SO IT SCROLLS WITH THE CHAT 👈 #}
     {% if not connection.identities_revealed and anonymous_intro %}
-      <div class="anonymous-persona-card" style="margin: 0 0 24px 0; box-shadow: 0 10px 26px rgba(143, 77, 35, .06);">
+      <div class="anonymous-persona-card">
         <span class="eyebrow">Before reveal</span>
         <strong>{{ anonymous_display_name }}</strong>
         <p>{{ anonymous_intro }}</p>
@@ -189,14 +188,16 @@
             </button>
           {% endif %}
           <span class="bubble-text">{{ item.get_body }}</span>
-          <button class="bubble-reply"
-                  type="button"
-                  data-reply-id="{{ item.pk }}"
-                  data-reply-mine="{% if item.sender == user %}true{% else %}false{% endif %}"
-                  data-reply-body="{{ item.get_body|truncatechars:120|escape }}">
-            Reply
-          </button>
-          <time>{{ item.created_at|date:"g:i A" }}</time>
+          <div class="bubble-meta">
+            <button class="bubble-reply"
+                    type="button"
+                    data-reply-id="{{ item.pk }}"
+                    data-reply-mine="{% if item.sender == user %}true{% else %}false{% endif %}"
+                    data-reply-body="{{ item.get_body|truncatechars:120|escape }}">
+              Reply
+            </button>
+            <time>{{ item.created_at|date:"g:i A" }}</time>
+          </div>
         </div>
       </div>
     {% endfor %}
@@ -297,6 +298,8 @@
     transition: opacity .2s ease;
   }
   .enlargeable-photo:hover { opacity: .85; }
+  .chat-peer-photo-trigger { padding: 0; }
+  .chat-peer-photo-trigger:focus-visible { outline: 3px solid var(--rose); outline-offset: 3px; }
   
   .lightbox-overlay {
     position: fixed;
@@ -499,6 +502,9 @@
     text.textContent = body;
     bub.appendChild(text);
 
+    const meta = document.createElement('div');
+    meta.className = 'bubble-meta';
+
     if (msgId != null) {
       const replyBtn = document.createElement('button');
       replyBtn.type = 'button';
@@ -507,14 +513,15 @@
       replyBtn.dataset.replyMine = isMine ? 'true' : 'false';
       replyBtn.dataset.replyBody = body.slice(0, 120);
       replyBtn.textContent = 'Reply';
-      bub.appendChild(replyBtn);
+      meta.appendChild(replyBtn);
     }
 
     const t = document.createElement('time');
     t.textContent = timeStr || new Date().toLocaleTimeString('en-US', {
       hour: 'numeric', minute: '2-digit', hour12: true
     });
-    bub.appendChild(t);
+    meta.appendChild(t);
+    bub.appendChild(meta);
     row.appendChild(bub);
     return row;
   }
@@ -765,9 +772,9 @@
   const lightboxClose = document.getElementById('lightbox-close');
 
   if (lightbox) {
-    document.querySelectorAll('.enlargeable-photo').forEach(function(img) {
-      img.addEventListener('click', function() {
-        lightboxImg.src = this.src;
+    document.querySelectorAll('.enlargeable-photo, .chat-peer-photo-trigger').forEach(function(photo) {
+      photo.addEventListener('click', function() {
+        lightboxImg.src = this.dataset.photoSrc || this.src;
         lightbox.hidden = false;
         // Tiny delay to allow display to render before fading in
         setTimeout(function() { lightbox.classList.add('active'); }, 10);
