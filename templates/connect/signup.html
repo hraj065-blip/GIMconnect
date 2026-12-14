@@ -63,15 +63,6 @@
     </div>
     {% endif %}
 
-    <!-- Django messages -->
-    {% if messages %}
-    <div class="form-message-banner" role="status">
-      {% for message in messages %}
-        <p class="msg-{{ message.tags }}">{{ message }}</p>
-      {% endfor %}
-    </div>
-    {% endif %}
-
     <!-- REMOVED enctype="multipart/form-data" -->
     <form method="post" class="signup-form" id="signup-form" novalidate>
       {% csrf_token %}

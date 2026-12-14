@@ -66,14 +66,16 @@ class SettingsForm(forms.ModelForm):
         model = User
         fields = ["display_name", "mockup_fun_name", "anonymous_intro", "photo"]
         labels = {
-            "mockup_fun_name": "Nickname (optional)",
-            "anonymous_intro": "A little about you (optional)",
+            "display_name": "Your name (private until reveal)",
+            "mockup_fun_name": "Anonymous nickname (optional)",
+            "anonymous_intro": "Short intro (optional)",
             "photo": "Profile photo (optional)",
         }
         help_texts = {
+            "display_name": "Your match sees your name only after you both agree and the photo review is confirmed.",
             "mockup_fun_name": "Your match sees this nickname in chat while your real name stays hidden.",
             "anonymous_intro": "Up to 60 words. Give your match an easy conversation starter.",
-            "photo": "Optional. It may be shown during the identity reveal flow.",
+            "photo": "It may be shared during the reveal flow.",
         }
         widgets = {
             "anonymous_intro": forms.Textarea(attrs={"rows": 4, "placeholder": "A tiny anonymous intro, if you want one."}),

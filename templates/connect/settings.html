@@ -1,135 +1,139 @@
 {% extends "connect/base.html" %}
-{% block title %}Settings{% endblock %}
+{% block title %}Privacy & profile{% endblock %}
 
 {% block content %}
-<section class="narrow-shell">
-  <div class="form-card">
-    <span class="eyebrow">Account</span>
-    <h1>Your settings</h1>
+<section class="narrow-shell settings-shell">
+  <div class="form-card settings-card">
+    <header class="settings-heading">
+      <span class="eyebrow">ACCOUNT SETTINGS</span>
+      <h1>Privacy &amp; profile</h1>
+      <p>Choose how you show up in a conversation, while your identity stays private.</p>
+    </header>
 
-    {% if messages %}
-      <div class="form-message-banner" style="margin-bottom: 20px;">
-        {% for message in messages %}
-          <p class="msg-{{ message.tags }}" style="margin: 0; padding: 12px; border-radius: 8px; font-size: 14px; background: var(--pine-soft); color: var(--pine); font-weight: 600;">
-            {{ message }}
-          </p>
-        {% endfor %}
+    <section class="settings-privacy-card" aria-labelledby="settings-privacy-title">
+      <div class="settings-privacy-heading">
+        <span class="settings-privacy-icon" aria-hidden="true">✓</span>
+        <div>
+          <span class="settings-privacy-kicker">PRIVATE BY DEFAULT</span>
+          <h2 id="settings-privacy-title">Your identity stays hidden</h2>
+        </div>
       </div>
-    {% endif %}
+      <p>Your name and email stay encrypted. A match sees them only after you both agree and she confirms after the photo review. Moderators can access identity details only for a reported account.</p>
+      <div class="settings-privacy-rules" aria-label="Privacy rules">
+        <div><span aria-hidden="true">01</span><strong>Hidden in chat</strong></div>
+        <div><span aria-hidden="true">02</span><strong>Shared after mutual reveal</strong></div>
+        <div><span aria-hidden="true">03</span><strong>Admin access for reports only</strong></div>
+      </div>
+    </section>
 
-    <div class="account-facts" style="margin-bottom: 24px;">
-      <span style="display: block; margin-bottom: 8px;">
-        <b style="color: var(--muted); display: inline-block; width: 90px;">Email</b> 
-        {{ user.email }}
-      </span>
-      <span style="display: block;">
+    <section class="settings-account-summary" aria-label="Account information">
+      <div class="settings-account-row">
+        <span>Sign-in email</span>
+        <strong>{{ user.email }}</strong>
+      </div>
+      <div class="settings-account-row">
+        <span>Profile photo</span>
         {% if user.photo %}
-          <b style="color: var(--muted); display: inline-block; width: 90px;">Photo</b>
-          <strong>Uploaded — optional to share</strong>
+          <strong>Added <small>Optional to share during a reveal</small></strong>
         {% else %}
-          <b style="color: var(--muted); display: inline-block; width: 90px;">Photo</b>
-          <strong>Not uploaded — optional</strong>
+          <strong>Not added <small>Optional</small></strong>
         {% endif %}
-      </span>
-    </div>
+      </div>
+    </section>
 
-    <div class="settings-note">
-      <strong>Your identity stays private</strong>
-      <p>Your name and email are encrypted in storage. A connection sees them only after both people accept and she confirms after the photo review. Moderators can access them only if an account is reported.</p>
-    </div>
+    <section class="settings-profile-section" aria-labelledby="settings-profile-title">
+      <header class="settings-profile-heading">
+        <span class="eyebrow">YOUR PROFILE</span>
+        <h2 id="settings-profile-title">What your match sees</h2>
+        <p>Your name stays private. Add an optional nickname, intro, or photo to help your match start a conversation.</p>
+      </header>
 
-    <div class="settings-note">
-      <strong>Your chat nickname and intro</strong>
-      <p>
-        Both are optional. Your match sees them in chat before identities are
-        revealed. Add a profile photo only if you are comfortable sharing it
-        during the reveal flow.
-      </p>
-    </div>
+      <form method="post" enctype="multipart/form-data" class="stack-form settings-form">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
 
-    <form method="post" enctype="multipart/form-data" class="stack-form">
-      {% csrf_token %}
-      
-      {{ form.as_p }}
-      
-      <button type="submit" id="submit-btn" class="button full" style="margin-top: 16px;">Save changes</button>
-    </form>
-    
+        {% for field in form %}
+          <div class="settings-field settings-field--{{ field.name }}">
+            {{ field.label_tag }}
+            {{ field }}
+            {% if field.help_text %}<small class="settings-field-help">{{ field.help_text }}</small>{% endif %}
+            {% for error in field.errors %}<small class="settings-field-error" role="alert">{{ error }}</small>{% endfor %}
+          </div>
+        {% endfor %}
+
+        <button type="submit" id="submit-btn" class="button full settings-save-button">Save changes</button>
+      </form>
+    </section>
   </div>
 </section>
 
 <script>
   document.addEventListener('DOMContentLoaded', function() {
-    // Django renders the photo input with id="id_photo"
     const photoInput = document.getElementById('id_photo');
     const submitBtn = document.getElementById('submit-btn');
-    
+
     if (!photoInput) return;
+
+    const setOptimizing = function(isOptimizing) {
+      if (!submitBtn) return;
+      submitBtn.disabled = isOptimizing;
+      submitBtn.textContent = isOptimizing ? 'Optimizing photo…' : 'Save changes';
+    };
 
     photoInput.addEventListener('change', function(event) {
       const file = event.target.files[0];
-      if (!file) return;
+      if (!file || file.size <= 2 * 1024 * 1024) return;
 
-      // Only compress if the file is larger than 2MB
-      if (file.size > 2 * 1024 * 1024) {
-        
-        // Disable submit button to prevent uploading the heavy file
-        if (submitBtn) {
-          submitBtn.disabled = true;
-          submitBtn.textContent = 'Optimizing photo...';
-          submitBtn.style.opacity = '0.7';
-        }
+      setOptimizing(true);
 
-        const reader = new FileReader();
-        reader.readAsDataURL(file);
-        reader.onload = function(e) {
-          const img = new Image();
-          img.src = e.target.result;
-          img.onload = function() {
-            const canvas = document.createElement('canvas');
-            const ctx = canvas.getContext('2d');
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onerror = function() { setOptimizing(false); };
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            setOptimizing(false);
+            return;
+          }
 
-            // Calculate new dimensions (max 1200px)
-            const MAX_SIZE = 1200;
-            let width = img.width;
-            let height = img.height;
+          const maxSize = 1200;
+          let width = img.width;
+          let height = img.height;
 
-            if (width > height && width > MAX_SIZE) {
-              height *= MAX_SIZE / width;
-              width = MAX_SIZE;
-            } else if (height > MAX_SIZE) {
-              width *= MAX_SIZE / height;
-              height = MAX_SIZE;
+          if (width > height && width > maxSize) {
+            height *= maxSize / width;
+            width = maxSize;
+          } else if (height > maxSize) {
+            width *= maxSize / height;
+            height = maxSize;
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          ctx.drawImage(img, 0, 0, width, height);
+
+          canvas.toBlob(function(blob) {
+            if (!blob) {
+              setOptimizing(false);
+              return;
             }
 
-            canvas.width = width;
-            canvas.height = height;
-            ctx.drawImage(img, 0, 0, width, height);
-
-            // Compress to JPEG at 70% quality
-            canvas.toBlob(function(blob) {
-              const compressedFile = new File([blob], file.name, {
-                type: 'image/jpeg',
-                lastModified: Date.now()
-              });
-
-              // Swap the heavy file for the light one
-              const dataTransfer = new DataTransfer();
-              dataTransfer.items.add(compressedFile);
-              photoInput.files = dataTransfer.files;
-
-              // Unlock the submit button
-              if (submitBtn) {
-                submitBtn.disabled = false;
-                submitBtn.textContent = 'Save changes';
-                submitBtn.style.opacity = '1';
-              }
-
-              console.log('Settings image compressed from', (file.size/1024/1024).toFixed(2), 'MB to', (compressedFile.size/1024/1024).toFixed(2), 'MB');
-            }, 'image/jpeg', 0.7);
-          };
+            const compressedFile = new File([blob], file.name, {
+              type: 'image/jpeg',
+              lastModified: Date.now()
+            });
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(compressedFile);
+            photoInput.files = dataTransfer.files;
+            setOptimizing(false);
+          }, 'image/jpeg', 0.7);
         };
-      }
+        img.src = e.target.result;
+      };
+      reader.onerror = function() { setOptimizing(false); };
+      reader.readAsDataURL(file);
     });
   });
 </script>

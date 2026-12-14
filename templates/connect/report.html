@@ -1,3 +1,18 @@
 {% extends "connect/base.html" %}
-{% block title %}Report conversation{% endblock %}
-{% block content %}<section class="narrow-shell"><div class="form-card"><span class="eyebrow">Safety report</span><h1>Tell us what happened.</h1><p class="muted">Severe safety concerns trigger an immediate temporary suspension and admin review.</p><form method="post" class="stack-form">{% csrf_token %}{{ form.as_p }}<button class="button full">Submit report</button></form></div></section>{% endblock %}
+{% block title %}Report a conversation{% endblock %}
+
+{% block content %}
+<section class="narrow-shell report-shell">
+  <div class="form-card report-card">
+    <span class="eyebrow">SAFETY REPORT</span>
+    <h1>Tell us what happened.</h1>
+    <p class="muted sub">Severe safety reports temporarily pause the reported account while our team reviews the concern.</p>
+
+    <form method="post" class="stack-form report-form">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="button full">Submit report</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -15,7 +15,6 @@
   <div class="form-card fresh-login-card">
     <div class="fresh-form-heading"><span class="fresh-form-mark">G</span><div><span class="fresh-kicker">Welcome back</span><h2>Log in</h2></div></div>
     <p class="muted">Use your GIM Connect account to continue.</p>
-    {% if messages %}<div class="form-message-banner" role="status">{% for message in messages %}<p class="msg-{{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
     <form method="post" class="stack-form">{% csrf_token %}{{ form.as_p }}<button class="button full fresh-primary" type="submit">Continue to your chats <span aria-hidden="true">↗</span></button></form>
     <p class="form-foot"><a href="{% url 'password_reset' %}">Forgot password?</a><span>New to GIM Connect? <a href="{% url 'signup' %}">Create an account</a></span></p>
   </div>

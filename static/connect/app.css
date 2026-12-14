@@ -2444,28 +2444,6 @@ button {
   font-size: 12px;
 }
 
-.settings-note {
-  margin-bottom: 20px;
-  padding: 16px 18px;
-  border: 1px solid rgba(199, 122, 61, .18);
-  border-radius: 18px;
-  background: rgba(247, 229, 209, .45);
-}
-
-.settings-note strong {
-  display: block;
-  margin-bottom: 5px;
-  color: var(--ink);
-  font-size: 14px;
-}
-
-.settings-note p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 12.5px;
-  line-height: 1.6;
-}
-
 /* ─────────────────────────── TOASTS ─────────────────────────────── */
 
 .toast-stack {
@@ -4007,9 +3985,6 @@ body {
 .narrow-shell { width: min(100%, 680px); max-width: none; padding: 52px 24px 76px; }
 .narrow-shell .form-card { padding: clamp(24px,5vw,42px); border-color: #e8e5dd; border-radius: 22px; background: #fffefa; box-shadow: 0 17px 50px rgba(35,42,36,.065); }
 .narrow-shell h1 { color: #26342d; font-size: clamp(34px,4.5vw,48px); font-weight: 550; letter-spacing: -2px; line-height: 1.04; }
-.settings-note { padding: 16px; border-color: #e6e8e0; border-radius: 14px; background: #f8f8f4; }
-.settings-note strong { color: #39443c; font-size: 12px; }
-.settings-note p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
 .onboarding-shell { width: min(100% - 40px, 1100px); margin: 0 auto; padding: 60px 0 80px; }
 .onboarding-shell h1 { max-width: 700px; margin: 12px 0 32px; color: #26342d; font-size: clamp(38px,5vw,58px); line-height: 1.02; letter-spacing: -2.5px; }
 .onboarding-grid { padding: 0; gap: 13px; }
@@ -4464,5 +4439,713 @@ body {
 
   .chat-peer {
     gap: 7px;
+  }
+}
+
+/* Account settings: keep privacy information and form controls clear on phones. */
+.settings-shell {
+  width: min(100%, 760px);
+  margin: 0 auto;
+  padding: 42px 24px 72px;
+}
+
+.settings-shell .settings-card {
+  display: grid;
+  gap: 24px;
+  padding: clamp(24px, 5vw, 42px);
+  border: 1px solid #e8e5dd;
+  border-radius: 24px;
+  background: #fffefa;
+  box-shadow: 0 16px 44px rgba(35, 42, 36, .06);
+}
+
+.settings-heading h1 {
+  margin: 8px 0 9px;
+  color: #26342d;
+  font-size: clamp(32px, 4.5vw, 46px);
+  font-weight: 550;
+  letter-spacing: -1.8px;
+  line-height: 1.08;
+}
+
+.settings-heading > p,
+.settings-profile-heading > p {
+  max-width: 540px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.settings-privacy-card {
+  padding: 21px 22px;
+  border: 1px solid #dce7df;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #eff5f0, #f8f1ee);
+}
+
+.settings-privacy-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.settings-privacy-icon {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(45, 89, 75, .12);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, .72);
+  color: var(--pine);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.settings-privacy-kicker {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--rose-deep);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+}
+
+.settings-privacy-heading h2 {
+  margin: 0;
+  color: #26342d;
+  font-size: 19px;
+  letter-spacing: -.45px;
+  line-height: 1.25;
+}
+
+.settings-privacy-card > p {
+  margin: 14px 0 0;
+  color: #59675e;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.settings-privacy-rules {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(45, 89, 75, .12);
+}
+
+.settings-privacy-rules > div {
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: #43584a;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.settings-privacy-rules > div > span {
+  width: 21px;
+  height: 21px;
+  flex: 0 0 21px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: rgba(45, 89, 75, .09);
+  color: var(--pine);
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.settings-privacy-rules strong {
+  font-size: inherit;
+  font-weight: 700;
+}
+
+.settings-account-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow: hidden;
+  border: 1px solid #ebe9e2;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.settings-account-row {
+  min-width: 0;
+  padding: 14px 16px;
+}
+
+.settings-account-row + .settings-account-row {
+  border-left: 1px solid #ebe9e2;
+}
+
+.settings-account-row > span {
+  display: block;
+  color: #777c75;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.settings-account-row > strong {
+  display: block;
+  margin-top: 5px;
+  color: #303a33;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.settings-account-row small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.settings-profile-section {
+  padding-top: 22px;
+  border-top: 1px solid #ebe9e2;
+}
+
+.settings-profile-heading .eyebrow {
+  display: block;
+  margin-bottom: 7px;
+}
+
+.settings-profile-heading h2 {
+  margin: 0 0 6px;
+  color: #26342d;
+  font-size: 22px;
+  letter-spacing: -.65px;
+  line-height: 1.25;
+}
+
+.settings-profile-heading > p {
+  font-size: 13px;
+}
+
+.settings-form {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  margin-top: 21px;
+}
+
+.settings-form > .errorlist {
+  margin: 0;
+  padding: 11px 13px;
+  border: 1px solid #efd6d7;
+  border-radius: 11px;
+  background: #fff4f3;
+}
+
+.settings-field {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  margin: 0;
+}
+
+.settings-field > label {
+  color: #404841;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.settings-field input:not([type="checkbox"]):not([type="radio"]),
+.settings-field select,
+.settings-field textarea {
+  width: 100%;
+  max-width: 100%;
+  min-height: 48px;
+  padding: 11px 13px;
+  border: 1px solid #e2e2db;
+  border-radius: 12px;
+  background: #fff;
+  color: #28362e;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.settings-field textarea {
+  min-height: 112px;
+  resize: vertical;
+}
+
+.settings-field input:focus,
+.settings-field select:focus,
+.settings-field textarea:focus {
+  border-color: rgba(45, 89, 75, .48);
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(45, 89, 75, .09);
+}
+
+.settings-field-help,
+.settings-field-error {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.settings-field-error {
+  color: #9a3943;
+}
+
+.settings-field--photo input[type="file"] {
+  min-height: auto;
+  padding: 8px;
+  color: #626b64;
+  font-size: 12px;
+}
+
+.settings-field--photo input[type="file"]::file-selector-button {
+  max-width: 100%;
+  margin-right: 9px;
+  padding: 9px 11px;
+  border: 0;
+  border-radius: 8px;
+  background: #edf2ed;
+  color: var(--pine-dark);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.settings-save-button {
+  min-height: 52px;
+  margin-top: 2px;
+  border-radius: 13px;
+  font-size: 14px;
+}
+
+@media (max-width: 620px) {
+  .settings-shell {
+    width: 100%;
+    padding: 20px 14px calc(30px + env(safe-area-inset-bottom));
+  }
+
+  .settings-shell .settings-card {
+    gap: 17px;
+    padding: 19px 16px 21px;
+    border-radius: 19px;
+    box-shadow: 0 9px 25px rgba(35, 42, 36, .055);
+  }
+
+  .settings-heading h1 {
+    margin-top: 7px;
+    font-size: clamp(31px, 9vw, 38px);
+    letter-spacing: -1.45px;
+  }
+
+  .settings-heading > p {
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  .settings-privacy-card {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .settings-privacy-heading {
+    gap: 10px;
+  }
+
+  .settings-privacy-icon {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+    border-radius: 11px;
+  }
+
+  .settings-privacy-heading h2 {
+    font-size: 17px;
+  }
+
+  .settings-privacy-card > p {
+    margin-top: 12px;
+    font-size: 12px;
+    line-height: 1.58;
+  }
+
+  .settings-privacy-rules {
+    grid-template-columns: 1fr;
+    gap: 9px;
+    margin-top: 13px;
+    padding-top: 12px;
+  }
+
+  .settings-privacy-rules > div {
+    align-items: center;
+    font-size: 12px;
+  }
+
+  .settings-account-summary {
+    grid-template-columns: 1fr;
+    border-radius: 14px;
+  }
+
+  .settings-account-row {
+    padding: 12px 14px;
+  }
+
+  .settings-account-row + .settings-account-row {
+    border-top: 1px solid #ebe9e2;
+    border-left: 0;
+  }
+
+  .settings-profile-section {
+    padding-top: 17px;
+  }
+
+  .settings-profile-heading h2 {
+    font-size: 20px;
+  }
+
+  .settings-profile-heading > p {
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  .settings-form {
+    gap: 16px;
+    margin-top: 17px;
+  }
+
+  .settings-field > label {
+    font-size: 12px;
+  }
+
+  .settings-field-help,
+  .settings-field-error {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 380px) {
+  .settings-shell {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .settings-shell .settings-card {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+}
+
+/* Consistent form rhythm for login, recovery, verification, and reports. */
+.narrow-shell:not(.settings-shell) {
+  width: min(100%, 620px);
+  margin: 0 auto;
+  padding: 42px 24px 68px;
+}
+
+.narrow-shell:not(.settings-shell) .form-card {
+  padding: clamp(25px, 5vw, 38px);
+  border: 1px solid #e8e5dd;
+  border-radius: 22px;
+  background: #fffefa;
+  box-shadow: 0 16px 44px rgba(35, 42, 36, .06);
+}
+
+.narrow-shell:not(.settings-shell) .eyebrow {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.narrow-shell:not(.settings-shell) h1 {
+  margin: 8px 0 12px;
+  color: #26342d;
+  font-size: clamp(32px, 5vw, 43px);
+  font-weight: 550;
+  letter-spacing: -1.6px;
+  line-height: 1.08;
+}
+
+.narrow-shell:not(.settings-shell) .muted.sub {
+  margin: 0 0 22px;
+  color: #747a73;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.narrow-shell:not(.settings-shell) .form-card.centered {
+  max-width: 520px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.form-card.centered .spam-alert {
+  text-align: left;
+}
+
+.form-card.centered .verify-footer {
+  text-align: center;
+}
+
+.stack-form:not(.settings-form) {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+}
+
+.stack-form:not(.settings-form) > p {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  margin: 0;
+  color: #404841;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.stack-form:not(.settings-form) label {
+  display: block;
+  color: #404841;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.stack-form:not(.settings-form) input:not([type="checkbox"]):not([type="radio"]),
+.stack-form:not(.settings-form) select,
+.stack-form:not(.settings-form) textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 11px 13px;
+  border: 1px solid #e2e2db;
+  border-radius: 12px;
+  background: #fff;
+  color: #28362e;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.stack-form:not(.settings-form) textarea {
+  min-height: 128px;
+  resize: vertical;
+}
+
+.stack-form:not(.settings-form) input:focus,
+.stack-form:not(.settings-form) select:focus,
+.stack-form:not(.settings-form) textarea:focus {
+  border-color: rgba(45, 89, 75, .48);
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(45, 89, 75, .09);
+}
+
+.stack-form:not(.settings-form) .helptext {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.stack-form:not(.settings-form) .helptext li + li {
+  margin-top: 4px;
+}
+
+.stack-form:not(.settings-form) .errorlist,
+.stack-form:not(.settings-form) > .errorlist {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #efd6d7;
+  border-radius: 11px;
+  background: #fff4f3;
+  color: #963d45;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.stack-form:not(.settings-form) .button {
+  min-height: 50px;
+  margin-top: 2px;
+  border-radius: 13px;
+  font-size: 14px;
+}
+
+.narrow-shell:not(.settings-shell) .form-foot {
+  margin: 19px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.narrow-shell:not(.settings-shell) .form-foot a {
+  color: var(--pine);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.onboarding-shell > form {
+  width: min(100%, 430px);
+  margin-top: 22px;
+}
+
+.onboarding-shell > form .button {
+  width: 100%;
+  min-height: 52px;
+  border-radius: 13px;
+}
+
+/* Registration has custom fields, with touch-sized inputs and clean alignment. */
+.signup-form {
+  gap: 0;
+}
+
+.signup-form .field {
+  min-width: 0;
+}
+
+.signup-form .input-wrap {
+  min-width: 0;
+}
+
+.signup-form .input-wrap input:not([type="radio"]),
+.signup-form .input-wrap select {
+  min-width: 0;
+  min-height: 49px;
+  padding: 12px 44px 12px 42px;
+  border-color: #e2e2db;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 15px;
+}
+
+.signup-form .input-wrap input[type="email"] {
+  padding-right: 98px;
+}
+
+.signup-form .input-icon {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.signup-form .pw-toggle {
+  width: 40px;
+  height: 40px;
+  right: 5px;
+  border-radius: 10px;
+}
+
+.signup-form .pw-toggle:hover {
+  background: #f3f5f1;
+}
+
+.signup-form .gender-toggle {
+  gap: 9px;
+}
+
+.signup-form .gender-option {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.signup-form .gender-label {
+  width: 100%;
+  min-height: 48px;
+  border-color: #e2e2db;
+  background: #fff;
+  font-size: 13px;
+}
+
+.signup-form .field-hint {
+  margin: 6px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.signup-form .signup-submit {
+  min-height: 52px;
+  border-radius: 13px;
+}
+
+.signup-card .form-foot {
+  margin: 18px 0 0;
+}
+
+@media (max-width: 760px) {
+  .narrow-shell:not(.settings-shell) {
+    width: 100%;
+    padding: 22px 16px calc(42px + env(safe-area-inset-bottom));
+  }
+
+  .narrow-shell:not(.settings-shell) .form-card {
+    padding: 25px 21px;
+    border-radius: 19px;
+  }
+
+  .narrow-shell:not(.settings-shell) h1 {
+    font-size: clamp(30px, 8.5vw, 38px);
+    letter-spacing: -1.25px;
+  }
+
+  .auth-shell {
+    width: 100%;
+    padding: 20px 16px calc(38px + env(safe-area-inset-bottom));
+  }
+
+  .auth-shell .signup-card,
+  .auth-shell .fresh-login-card {
+    width: 100%;
+    max-width: 540px;
+    padding: 25px 21px;
+    border-radius: 20px;
+  }
+
+  .signup-card-header {
+    margin-bottom: 20px;
+  }
+
+  .signup-card .field {
+    margin-bottom: 17px;
+  }
+
+  .signup-form .field label {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 400px) {
+  .narrow-shell:not(.settings-shell) {
+    padding-right: 11px;
+    padding-left: 11px;
+  }
+
+  .narrow-shell:not(.settings-shell) .form-card {
+    padding: 21px 16px;
+  }
+
+  .auth-shell {
+    padding-right: 11px;
+    padding-left: 11px;
+  }
+
+  .auth-shell .signup-card,
+  .auth-shell .fresh-login-card {
+    padding: 21px 16px;
+  }
+
+  .signup-form .input-wrap input[type="email"] {
+    padding-right: 85px;
+  }
+
+  .email-badge {
+    right: 9px;
+    font-size: 10px;
   }
 }
