@@ -191,6 +191,8 @@
           <div class="bubble-meta">
             <button class="bubble-reply"
                     type="button"
+                    aria-label="Reply to this message"
+                    title="Reply"
                     data-reply-id="{{ item.pk }}"
                     data-reply-mine="{% if item.sender == user %}true{% else %}false{% endif %}"
                     data-reply-body="{{ item.get_body|truncatechars:120|escape }}">
@@ -509,6 +511,8 @@
       const replyBtn = document.createElement('button');
       replyBtn.type = 'button';
       replyBtn.className = 'bubble-reply';
+      replyBtn.setAttribute('aria-label', 'Reply to this message');
+      replyBtn.title = 'Reply';
       replyBtn.dataset.replyId = String(msgId);
       replyBtn.dataset.replyMine = isMine ? 'true' : 'false';
       replyBtn.dataset.replyBody = body.slice(0, 120);

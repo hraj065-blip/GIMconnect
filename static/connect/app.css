@@ -5149,3 +5149,59 @@ body {
     font-size: 10px;
   }
 }
+
+/* Keep reply actions available without adding a full text pill to every bubble. */
+.bubble-meta {
+  min-height: 28px;
+  margin-top: 4px;
+  gap: 5px;
+}
+
+.bubble .bubble-reply {
+  width: 30px;
+  height: 28px;
+  min-width: 30px;
+  min-height: 28px;
+  flex: 0 0 30px;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: currentColor;
+  font-size: 0;
+  line-height: 1;
+  opacity: .58;
+  box-shadow: none;
+}
+
+.bubble .bubble-reply::before {
+  content: "↩";
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.bubble .bubble-reply:hover,
+.bubble .bubble-reply:focus-visible {
+  background: rgba(45, 89, 75, .09);
+  color: var(--pine-dark);
+  opacity: 1;
+}
+
+.bubble .bubble-reply:focus-visible {
+  outline: 2px solid rgba(45, 89, 75, .55);
+  outline-offset: 2px;
+}
+
+.bubble-row.mine .bubble-reply {
+  background: transparent;
+  color: #547461;
+}
+
+.bubble-row.mine .bubble-reply:hover,
+.bubble-row.mine .bubble-reply:focus-visible {
+  background: rgba(255, 255, 255, .7);
+  color: #315543;
+}
